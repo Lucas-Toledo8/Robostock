@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block content %}
+
+
+
+
+<!-- ========================= SECTION CONTENT ========================= -->
+<section class="section-conten padding-y min-vh-100">
+	{% if messages %}
+		<div class="container-fluid p-0">
+			{% for message in messages %}
+				<div class="row no-gutters justify-content-center align-items-center mb-3">
+					
+					<div class="col-10 col-md-6 col-lg-4">
+						
+						<div class="alert alert-warning alert-dismissible fade show m-0 shadow-sm border-danger" 
+						role="alert" 
+						style="border-radius: 15px; border-width: 2px;">
+							<div class="d-flex align-items-center">
+								<img src="{% static 'images/items/ROBO_nadaEncontrado.png' %}" style="width: 100px; height: auto;" alt="RoboStock">
+								<strong class="small text-dark">{{ message }}</strong>
+							</div>
+
+							<button type="button" class="close" data-dismiss="alert" aria-label="Close" style="padding: 0.5rem;">
+								<span aria-hidden="true">&times;</span>
+							</button>
+						</div>
+					</div>
+
+				</div>
+			{% endfor %}
+		</div>
+	{% endif %}
+	
+
+	<!-- ============================ COMPONENT LOGIN   ================================= -->
+		<div class="card mx-auto" style="max-width: 380px; margin-top:100px;" style="position: relative;">
+			<div class="card-body">
+				<div class="d-flex justify-content-center align-items-center mb-3">
+
+					<h2 class="card-title text-warning" >Login</h2>
+					<h2 class="card-title ml-3" style="color: #1650e0;">|</h2>
+					<div>
+						<img src="{% static 'images/logo.png' %}" style="width: 100px; height: 75px;">
+					</div>
+					
+				</div>
+
+				
+				
+				<form  action="{% url 'login' %}" id="form-login" method="post">
+					{% csrf_token %}
+
+
+					<div class="form-group">
+						<input type="text" class="form-control" name="indentificador" placeholder="Email ou Matrícula" autocomplete="username" zrequired>
+					</div> <!-- form-group// -->
+					<div class="form-group">
+						<input type="password" class="form-control" name="password" placeholder="Password" autocomplete="current-password" required>
+					</div> <!-- form-group// -->
+					
+					
+					<div class="form-group">
+						<button type="submit" class="btn btn-primary btn-block" id="btn-login"> Entrar  </button>
+					</div> <!-- form-group// -->    
+				</form>
+			</div> <!-- card-body.// -->
+		</div> <!-- card .// -->
+
+		<p class="text-center mt-4 text-light">Não tem conta? <a href="{% url 'registrar' %}" class="text-warning">Registrar</a></p>
+		<br><br>
+	<!-- ============================ COMPONENT LOGIN  END.// ================================= -->
+
+
+</section>
+<!-- ========================= SECTION CONTENT END// ========================= -->
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const containerErro = document.getElementById('container-erro-login');
+        
+        if (containerErro) {
+            // Escuta o evento de fechamento do alerta do Bootstrap 5
+            containerErro.addEventListener('closed.bs.alert', function () {
+                // Remove a camada de fundo escuro e desfoque
+                containerErro.remove();
+            });
+        }
+    });
+</script>
+
+
+{% endblock %}
+

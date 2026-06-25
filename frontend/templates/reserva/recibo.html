@@ -1,0 +1,444 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load perfil_filters %}
+
+{% block title %}RoboStock - Recibo da Reserva{% endblock %}
+
+{% block content %}
+
+
+{% if orcamento.status == 'ABERTO' %}
+<style>
+    /* 1. PELÍCULA FOSCA: Bloqueia e borra o site/navbar ao fundo */
+    .pelicula-bloqueio-fosco {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background-color: rgba(0, 0, 0, 0.4); /* Escurece o fundo de leve */
+        backdrop-filter: blur(8px); /* Efeito de vidro jateado */
+        z-index: 1040; /* Fica acima da navbar do site */
+    }
+
+    /* 2. CAMADA DO CONTEÚDO: Flutua acima da película e permite rolagem livre */
+    .camada-recibo-flutuante {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: 1050; /* Fica acima da película fosca */
+        overflow-y: auto; /* Se o recibo for longo, ele rola aqui dentro */
+        padding-top: 40px;
+        padding-bottom: 40px;
+    }
+    
+    /* Impede que o site principal lá no fundo role junto */
+    body {
+        overflow: hidden !important;
+    }
+</style>
+
+<div class="pelicula-bloqueio-fosco"></div>
+{% endif %}
+
+
+{% if orcamento.status == 'ABERTO' %}<div class="camada-recibo-flutuante">{% endif %}
+
+<div class="container {% if orcamento.status != 'ABERTO' %}my-5 min-vh-100{% endif %}">
+
+    <div class="row justify-content-center">
+        
+        <div class="col-lg-9 recibo-overlay">
+            
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+            
+            <div class="card shadow-sm mb-4 border-0">
+                {% if orcamento.status == 'ABERTO' %}
+                    <div class="card-body bg-warning bg-opacity-10 text-dark p-4 rounded border-start border-warning border-4">
+                        <div class="d-flex align-items-center">
+                            <div class="spinner-grow text-warning me-3" role="status" style="width: 1.5rem; height: 1.5rem;"></div>
+                            <div>
+                                <h4 class="fw-bold mb-1">Siga os Passo: Para Liberar Confirmação do Pedido de Reserva</h4>
+                                <p class="mb-0 text-muted">Este é um rascunho de orçamento estático. Selecione o período, aceite o termo e confirme abaixo para garantir o pedido de reserva.</p>
+                            </div>
+                        </div>
+                    </div>
+                {% elif orcamento.status == 'PENDENTE' %}
+                    <div class="card-body bg-success bg-opacity-10 text-success p-4 rounded border-start border-success border-4">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap">
+                            <div class="d-flex align-items-center">
+                                <i class="bi bi-clock-history display-6 me-3 animate-pulse"></i>
+                                <div>
+                                    <h4 class="fw-bold mb-1">Reserva Confirmada e Aguardando Retirada!</h4>
+                                    <p class="mb-0 text-muted">Dirija-se ao balcão do laboratório com o código abaixo.</p>
+                                </div>
+                            </div>
+                            <div class="text-end mt-2 mt-md-0">
+                                <span class="badge bg-danger fs-6 px-3 py-2 shadow-sm">
+                                    <i class="bi bi-hourglass-split me-1"></i> Expira em: <span id="cronometro">30:00</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-dark text-white p-3 d-flex justify-content-between align-items-center">
+                    <span class="fw-bold text-uppercase tracking-wider"><i class="bi bi-receipt me-2"></i>Recibo de Orçamento</span>
+                    <span class="badge bg-primary fs-6 fw-bold px-3">{{ orcamento.codigo_orcamento }}</span>
+                </div>
+                <div class="card-body p-4">
+                    
+                    <div class="row mb-4 text-secondary gap-y-2">
+                        <div class="col-md-6">
+                            <small class="text-muted d-block uppercase-label">Beneficiário / Estudante</small>
+                            <strong class="text-dark fs-5">{{ orcamento.nome_completo_aluno }}</strong>
+                            <span class="d-block text-sm"><i class="bi bi-card-text me-1"></i> CPF: {{ orcamento.cpf_aluno|formatar_cpf }}</span>
+                            <span class="d-block text-sm"><i class="bi bi-person-badge me-1"></i> Matrícula: {{ orcamento.matricula_aluno }}</span>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <small class="text-muted d-block uppercase-label">Informações do Chamado</small>
+                            <span class="badge 
+                                {% if orcamento.status == 'ABERTO' %}
+                                    bg-warning text-dark
+                                {% elif orcamento.status == 'PENDENTE' %}
+                                    bg-success text-white
+                                {% elif orcamento.status == 'EXPIRADO' %}
+                                    bg-danger text-white
+                                {% else %}
+                                    bg-secondary text-white
+                                {% endif %} 
+                                fw-bold">
+                                {{ orcamento.get_status_display }}
+                            </span>
+                            {% if orcamento.status == 'PENDENTE' %}
+                                <span class="d-block text-sm mt-1">Prazo Alocado: <strong>{{ orcamento.dias_solicitados }} Dias</strong></span>
+                                <span class="d-block text-sm">Emitido: {{ orcamento.data_reserva|date:"d/m/Y H:i" }}</span> 
+                                <span class="d-block text-sm">Limite de Retirada: <strong class="text-danger">{{ orcamento.data_limite_retirada|date:"H:i" }}</strong></span>
+                            {% elif orcamento.status == 'CANCELADO' %}
+                                <span class="d-block text-sm">Emitido: {{ orcamento.data_reserva|date:"d/m/Y H:i" }}</span> 
+                            {% elif orcamento.status == 'ABERTO' %}
+                                <span class="d-block text-sm">Emitido: {{ orcamento.data_reserva|date:"d/m/Y H:i" }}</span> 
+                            {% else %}
+                                <span class="d-block text-sm mt-1">Prazo Alocado: <strong>{{ orcamento.dias_solicitados }} Dias</strong></span>
+                                <span class="d-block text-sm">Emitido: {{ orcamento.data_reserva|date:"d/m/Y H:i" }}</span> 
+                                <span class="d-block text-sm">Limite de Retirada: <strong class="text-danger">{{ orcamento.data_limite_retirada|date:"d/m/Y H:i" }}</strong></span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="table-responsive rounded border mb-4">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light text-muted text-xs uppercase-label">
+                                <tr>
+                                    <th scope="col" class="ps-3">Componente de Robótica</th>
+                                    <th scope="col" class="text-start">Preço</th>
+                                    <th scope="col" class="text-center">Quantidade</th>
+                                    <th scope="col" class="text-end pe-3">Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in orcamento.itens.all %}
+                                    <tr>
+                                        <td class="ps-3">
+                                            <div class="fw-bold text-secondary">{{ item.produto.nome }}</div>
+                                        </td>
+                                        <td class="text-start pe-3 fw-semibold text-dark">R$ {{ item.preco_no_momento|floatformat:2 }}</td>
+                                        <td class="text-center">
+                                            <span class="badge bg-light text-dark border px-2 py-1">{{ item.quantidade }}x</span>
+                                        </td>
+                                        <td class="text-end pe-3 fw-semibold text-dark">R$ {{ item.sub_total|floatformat:2 }}</td>
+                                    </tr>
+                                {% endfor %}
+                                    <tr class="table-light fw-bold fs-6">
+                                        <td colspan="3" class="text-end ps-3">Custo de Depreciação Estimado:</td>
+                                        <td class="text-end pe-3 text-primary">R$ {{ orcamento.preco_total }}</td>
+                                    </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+
+                    
+
+                    {% if orcamento.status == 'ABERTO' %}
+                        <form method="POST" action="{% url 'reserva:confirmar_pedido_final' orcamento.codigo_orcamento %}">
+                            {% csrf_token %}
+
+                            <ul class="nav nav-tabs" id="meuFormularioTabs" role="tablist">
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link active fw-bold text-secondary" id="etapa1-tab" data-bs-toggle="tab" data-bs-target="#etapa1" type="button" role="tab">Passo 1: Prazo</button>
+                                </li>
+                                <li class="nav-item" role="presentation">
+                                    <button class="nav-link fw-bold text-secondary" id="etapa2-tab" data-bs-toggle="tab" data-bs-target="#etapa2" type="button" role="tab">Passo 2: Termos</button>
+                                </li>
+                            </ul>
+                            
+                            <div class="tab-content mt-3" id="meuFormularioConteudo">
+                                <div class="tab-pane fade show active" id="etapa1" role="tabpanel">
+                                    <div class="mb-3">
+                                        <div class="p-3 bg-light rounded border border-warning border-opacity-25 mb-4">
+                                            <div class="row align-items-center">
+                                                {% if request.user.perfil_professor %}
+                                                    <div class="col-md-7">
+                                                        <label for="dias_solicitados" class="form-label fw-bold text-dark mb-1">
+                                                            Tempo estimado de permanência com o material:
+                                                        </label>
+                                                        <small class="text-muted d-block">Digite para definir os dias necessários.</small>
+                                                    </div>
+                                                    <div class="col-md-5 mt-2 mt-md-0 text-center">
+                                                        <input type="number" class="form-control" name="dias_solicitados" id="dias_solicitados" 
+                                                            min="0" value="0" oninput="atualizarLabelDias(this.value); gerenciarBotaoFinal()">
+
+                                                        <div class="mt-2">
+                                                            <span class="badge bg-warning text-dark fs-6 fw-bold">
+                                                                <span id="valor_dias">0</span> Dias Solicitados
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                {% else %}
+                                                    <div class="col-md-7">
+                                                        <label for="dias_solicitados" class="form-label fw-bold text-dark mb-1">
+                                                            Tempo estimado de permanência com o material:
+                                                        </label>
+                                                        <small class="text-muted d-block">Arraste para definir os dias necessários (Máximo 7 dias).</small>
+                                                    </div>
+                                                    <div class="col-md-5 mt-2 mt-md-0 text-center">
+                                                        <input type="range" class="form-range custom-range-warning" name="dias_solicitados" id="dias_solicitados" 
+                                                            min="0" max="7" value="0" oninput="atualizarLabelDias(this.value); gerenciarBotaoFinal()">
+
+                                                        <div class="mt-2">
+                                                            <span class="badge bg-warning text-dark fs-6 fw-bold">
+                                                                <span id="valor_dias">0</span> Dias Solicitados
+                                                            </span>
+                                                        </div>
+                                                    </div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button type="button" class="btn btn-primary fw-bold px-4" onclick="avancarParaTab('etapa2-tab')">
+                                        Avançar para os Termos <i class="bi bi-arrow-right ms-1"></i>
+                                    </button>
+                                </div>
+
+                                <div class="tab-pane fade" id="etapa2" role="tabpanel">
+                                        {% if request.user.perfil_professor %}
+                                            <div class="mb-3">
+                                               <div class="p-3 bg-info bg-opacity-10 border border-info rounded mb-3">
+                                                <strong>Confirmação de Reserva</strong>
+                                                <p class="mb-0">Como professor, ao confirmar esta reserva, os itens serão reservados para sua retirada no balcão.</p>
+                                            </div>
+                                            <input class="form-check-input border-primary flex-shrink-0" type="checkbox" name="aceitou_termos" id="aceiteCheck" onchange="gerenciarBotaoFinal()"
+                                            checked 
+                                            style="display: none;">
+                                            </div>
+                                        {% else %}    
+                                            <div class="mb-3">
+                                                {% include 'reserva/termo_confirmacao.html' %}
+
+                                                <div class="form-check p-3 bg-light rounded border border-primary border-opacity-25 my-3 d-flex align-items-center">
+                                                    <input class="form-check-input border-primary flex-shrink-0" type="checkbox" name="aceitou_termos" id="aceiteCheck" onchange="gerenciarBotaoFinal()" style="width: 1.35em; height: 1.35em; cursor: pointer; margin-top: 0;">
+                                                    
+                                                    <label class="form-check-label fw-bold text-dark ps-3 mb-0" for="aceiteCheck" style="cursor: pointer; user-select: none;">
+                                                        Li, compreendo perfeitamente e aceito de forma integral todas as cláusulas e condições de responsabilidade descritas.
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        {% endif %}
+
+                                    <div class="d-flex gap-2">
+                                        <button type="button" class="btn btn-secondary fw-semibold" onclick="avancarParaTab('etapa1-tab')">
+                                            <i class="bi bi-arrow-left me-1"></i> Voltar
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            
+                            <div class="mt-4" id="bloco-botao-final" style="display: none !important;">
+                                <button type="submit" class="btn btn-success btn-lg fw-bold shadow-sm py-3 w-100">
+                                    Confirmar Pedido de Reserva <i class="bi bi-check-circle ms-1"></i>
+                                </button>
+                            </div>
+                            <div class="mt-4" id="bloco-botao-cancelar" style="display: block !important;">
+                                <a href="{% url 'reserva:cancelar_e_restaurar_carrinho' orcamento.codigo_orcamento %}" class="btn btn-secondary btn-lg fw-bold shadow-sm py-3 w-100">
+                                    <i class="bi bi-arrow-left-short"></i> Cancelar e Voltar ao Carrinho
+                                </a>
+                            </div>
+                        </form>
+                    
+                    {% elif orcamento.status in 'PENDENTE EM_ATENDIMENTO' %}
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a href="{% url 'perfil' request.user.nomeUsuario %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-person me-2"></i>Ir para o Meu Perfil
+                            </a>
+                            
+                        </div>
+                    {% else %}
+                        <div class="d-flex justify-content-between align-items-center mt-4 pt-3 border-top">
+                            <a href="{% url 'perfil' request.user.nomeUsuario %}" class="btn btn-outline-secondary">
+                                <i class="bi bi-person me-2"></i>Ir para o Meu Perfil
+                            </a>
+                            <a href="{% url 'reserva:reutilizar_orcamento_para_carrinho' orcamento.codigo_orcamento %}" class="btn btn-sm btn-success fw-bold px-3 shadow-sm abbr" title="Reutilizar">
+                                <i class="bi bi-arrow-clockwise"></i> Reutilizar no Carrinho
+                            </a>
+                            
+                        </div>
+                        
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+        
+    </div>
+</div>
+
+
+
+<!-- ======================================================================= -->
+<!-- BLOCO 1: EXCLUSIVO PARA O STATUS 'ABERTO' (TELA FOSCA / RASCUNHO)         -->
+<!-- ======================================================================= -->
+{% if orcamento.status == 'ABERTO' %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // CORREÇÃO: Usar o formato de data limpa idêntico ao bloco 2 para sincronizar com o fuso
+        let dataLimiteStr = "{{ orcamento.data_limite_retirada|date:'Y-m-d H:i:s' }}";
+        dataLimiteStr = dataLimiteStr.replace(" ", "T");
+        const dataLimite = new Date(dataLimiteStr).getTime();
+
+        const x = setInterval(function() {
+            const agora = new Date().getTime();
+            const distancia = dataLimite - agora;
+
+            // Quando o tempo do rascunho esgotar de verdade:
+            if (distancia <= 0) {
+                clearInterval(x);
+                alert("O seu tempo limite de 15 minutos para confirmar este orçamento expirou. Você será redirecionado para o seu perfil.");
+                window.location.href = "{% url 'perfil' request.user.nomeUsuario %}";
+                return;
+            }
+        }, 1000);
+    });
+</script>
+{% endif %}
+
+
+<!-- ======================================================================= -->
+<!-- BLOCO 2: EXCLUSIVO PARA O STATUS 'PENDENTE' (CONTAGEM REGRESSIVA VISÍVEL) -->
+<!-- ======================================================================= -->
+{% if orcamento.status == 'PENDENTE' %}
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // Para o temporizador visual, usamos a formatação direta de data para evitar problemas de fuso
+        let dataLimiteStr = "{{ orcamento.data_limite_retirada|date:'Y-m-d H:i:s' }}";
+        dataLimiteStr = dataLimiteStr.replace(" ", "T");
+        const dataLimite = new Date(dataLimiteStr).getTime();
+        
+        const campoCronometro = document.getElementById("cronometro");
+
+        const x = setInterval(function() {
+            const agora = new Date().getTime();
+            const distancia = dataLimite - agora;
+
+            // Quando o tempo de corrida ao balcão esgotar:
+            if (distancia <= 0) {
+                clearInterval(x);
+                if (campoCronometro) campoCronometro.innerHTML = "EXPIRADO";
+                window.location.reload(); // Recarrega a página para o Django renderizar o layout de expirado
+                return;
+            }
+
+            // Atualização do texto do cronômetro na tela
+            const minutos = Math.floor((distancia % (1000 * 60 * 60)) / (1000 * 60));
+            const segundos = Math.floor((distancia % (1000 * 60)) / 1000);
+            
+            if (campoCronometro) {
+                campoCronometro.innerHTML = (minutos < 10 ? "0" : "") + minutos + ":" + (segundos < 10 ? "0" : "") + segundos;
+            }
+        }, 1000);
+    });
+</script>
+{% endif %}
+
+
+<script>
+    // Atualiza o contador de dias do range
+    function atualizarLabelDias(valor) {
+        document.getElementById('valor_dias').innerText = valor;
+    }
+
+    // Navega entre as abas do Bootstrap corretamente
+    function avancarParaTab(tabId) {
+        var triggerEl = document.querySelector('#' + tabId);
+        var tab = new bootstrap.Tab(triggerEl);
+        tab.show();
+    }
+
+    // Força a validação assim que o documento carregar
+    document.addEventListener("DOMContentLoaded", function() {
+        gerenciarBotaoFinal();
+    });
+
+    // Atualiza o contador de dias do range
+    function atualizarLabelDias(valor) {
+        document.getElementById('valor_dias').innerText = valor;
+    }
+
+    // Navega entre as abas do Bootstrap corretamente
+    function avancarParaTab(tabId) {
+        var triggerEl = document.querySelector('#' + tabId);
+        var tab = new bootstrap.Tab(triggerEl);
+        tab.show();
+    }
+
+    // Controla rigorosamente o display utilizando prioridade !important
+    function gerenciarBotaoFinal() {
+        const checkbox = document.getElementById('aceiteCheck');
+        const sliderDias = document.getElementById('dias_solicitados');
+        const blocoBotaoFinal = document.getElementById('bloco-botao-final');
+        const blocoBotaoCancelar = document.getElementById('bloco-botao-cancelar');
+        
+        if (!blocoBotaoFinal || !blocoBotaoCancelar) return;
+
+        const diasSelecionados = sliderDias ? parseInt(sliderDias.value) : 0;
+        const termoAceito = checkbox ? checkbox.checked : false;
+        
+        // Condição: Termo marcado E dias maior que zero
+        if (termoAceito && diasSelecionados > 0) {
+            // Mostra o botão verde e esconde o cinza
+            blocoBotaoFinal.style.setProperty('display', 'block', 'important');
+            blocoBotaoCancelar.style.setProperty('display', 'block', 'important');
+        } else {
+            // Esconde o botão verde e mostra o cinza
+            blocoBotaoFinal.style.setProperty('display', 'none', 'important');
+            blocoBotaoCancelar.style.setProperty('display', 'block', 'important');
+        }
+    }
+</script>
+
+
+
+
+
+<style>
+    .uppercase-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700; }
+    .text-sm { font-size: 0.9rem; }
+    .text-xs { font-size: 0.8rem; }
+    @media print { .btn, .alert, .card-header bg-dark, form, .badge bg-danger { display: none !important; } .card { border: none !important; shadow: none !important; } }
+    .animate-pulse { animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.4; } 100% { opacity: 1; } }
+</style>
+{% endblock %}

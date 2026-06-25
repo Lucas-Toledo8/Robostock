@@ -1,0 +1,121 @@
+{% load static %}
+
+{% if request.user.is_authenticated %}
+    {% if request.user.is_tecnico %}
+        <div class="modal fade" id="PerfilTecnicoModal" tabindex="-1" aria-labelledby="PerfilTecnicoModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="modal-header bg-warning text-white">
+                        <img src="{% static 'images/logo.png' %}" alt="Logo" style="width: 50px; height: auto;">
+                        <h5 class="modal-title ml-2" id="PerfilTecnicoModalLabel">Dados Pessoais</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body text-dark">
+                        <div class="d-flex justify-content-center">
+                            <div class="position-relative d-inline-block">
+                
+                                <img src="{{ tecnico_logado.profile_picture.url }}" 
+                                    alt="Foto de Perfil" 
+                                    id="avatar-preview"
+                                    class="img-thumbnail shadow-sm" 
+                                    style="width: 150px; height: 150px; border: 4px solid #fff; border-radius: 50%; object-fit: cover;">
+    
+                                <form action="{% url 'editar_foto_generica' slug=request.user.nomeUsuario %}" 
+                                        method="POST" 
+                                        enctype="multipart/form-data" 
+                                        id="form-foto" 
+                                        style="display: none;">
+                                        {% csrf_token %}
+                                        <input type="file" name="profile_picture" id="input-foto" accept="image/*" onchange="enviarFoto()">
+                                </form>
+                            
+                
+                                <div style="position: absolute; bottom: 5px; right: 5px;">
+                                    <button type="button" 
+                                            onclick="document.getElementById('input-foto').click();"
+                                            class="btn btn-success btn-sm rounded-circle shadow abbr" 
+                                            style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;" 
+                                            title="Editar Foto">
+                                        <i class="bi bi-pencil-fill"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                        </div>
+                        
+                        <hr>
+                        <ul class="list-menu">
+                            <li><strong>Nome:</strong> {{ tecnico_logado.first_name }} {{ tecnico_logado.last_name }}</li>
+                            <li><strong>Email:</strong> {{ user.email }}</li>
+                            <li><strong>Matrícula:</strong> {{ user.matricula }}</li>
+                            <li><strong>ID:</strong> {{ tecnico_logado.identificacao_digital }}</li>
+
+                        </ul>
+                    </div>
+                    <div class="modal-footer d-flex justify-content-center">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+        <div class="modal fade" id="RelatorioGeralModal" tabindex="-1" aria-labelledby="RelatorioGeralModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header bg-primary text-white">
+                        <h5 class="modal-title">Relatório Geral de Ativos</h5>
+                        
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <h5>Relatório de Inventário</h5>
+                        
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Produto</th>
+                                    <th>Qtd Problema</th>
+                                    <th>Tipo</th>
+                                    <th>Pedido Origem</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for item in itens_problematicos %}
+                                <tr>
+                                    <td>{{ item.produto.nome }}</td>
+                                    <td>{{ item.quantidade_defeito }}</td>
+                                    <td>{{ item.quantidade_ausente }}</td>
+                                    <td>{{ item.pedido.codigo_pedido }}</td>
+                                </tr>
+                                {% empty %}
+                                 <tr><td colspan="4">Nenhum item com defeito ou ausência registrado.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+
+
+
+        <script>
+            function enviarFoto() {
+                // Agora o ID coincide com o formulário acima
+                const form = document.getElementById('form-foto');
+                const input = document.getElementById('input-foto');
+
+                if (input.files && input.files[0]) {
+                    form.submit();
+                }
+            }
+        </script>
+
+    {% endif %}
+{% endif %}

@@ -1,0 +1,529 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+<section class="container py-4 min-vh-100">
+
+    <div class="card shadow-sm border-0">
+        
+
+        <!--menu filter e busca -->
+        <header class="card-header bg-white py-3">
+            <div class="row align-items-center g-3">
+                
+                <div class="col-md-4">
+                    <h6 id="contador-busca-painel" class="title mb-0 font-weight-bold text-dark ">
+                        {% if busca_ativa %}
+                            <i class="bi bi-search text-primary mr-1 "></i> Resultados da Busca ({{ total_resultados }})
+                        {% else %}
+                            <i class="bi bi-search text-primary mr-1 "></i> Resultados da Busca ({{ total_resultados }})
+                        {% endif %}
+                    </h6>
+                </div>
+
+               
+               
+
+                <div class="col-md-8" >
+                    <form action="{% url 'painel_atendente' %}" method="get" class="search row gx-2 gy-1 align-items-center justify-content-end">
+                        <div class="col-auto d-flex align-items-center">
+                            <i class="bi bi-funnel-fill text-secondary mr-1"></i>
+                            <select name="status_filtro" onchange="this.form.submit()" class="form-select">
+                                <option value="ALL" {% if status_filtro == 'ALL' %}selected{% endif %}>Mostrar Todos</option>
+                                <option value="PENDENTE" {% if status_filtro == 'PENDENTE' %}selected{% endif %}>Pendentes</option>
+                                <option value="EM_ATENDIMENTO" {% if status_filtro == 'EM_ATENDIMENTO' %}selected{% endif %}>Em Atendimento</option>
+                                <option value="RETIRADO" {% if status_filtro == 'RETIRADO' %}selected{% endif %}>Retirados</option>
+                                <option value="DEVOLVIDO" {% if status_filtro == 'DEVOLVIDO' %}selected{% endif %}>Devolvidos</option>
+                                <option value="CONCLUIDO" {% if status_filtro == 'CONCLUIDO' %}selected{% endif %}>Concluídos</option>
+                                <option value="EXPIRADO" {% if status_filtro == 'EXPIRADO' %}selected{% endif %}>Expirados</option>
+                            </select>
+                        </div>
+
+                        <div class="col-sm-6 col-md-5">
+                            <div class="input-group input-group-sm">
+                                <input type="text" class="form-control form-control-sm border-secondary pe-5" name="search_recibo" value="{{ keyword }}" placeholder="Código, CPF, Matrícula ou Nome..." />
+                                <button class="btn btn-primary" type="submit">
+                                    <i class="fa fa-search"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        {% if busca_ativa %}
+                            <div class="col-auto">
+                                <a href="{% url 'painel_atendente' %}" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-x-circle"></i> Limpar
+                                </a>
+                            </div>
+                        {% endif %}
+                    </form>
+                </div>
+                
+            </div>
+        </header>
+        <div class="card-body" >
+
+        
+            <div id="bloco-recibos-pendente">
+                {% if recibos_pendentes %}
+                    <div class="card shadow-sm border-primary mt-2 m-3 ">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-primary mb-0"><i class="bi bi-clock-history text-primary mr-1"></i> PENDENTE</h6>
+                            
+                            <a href="#" data-toggle="collapse" data-target="#collapse_pendentes" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-primary"></i>
+                            </a>
+                        </header>
+        
+                        <div class="collapse show" id="collapse_pendentes">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="text-muted table-light">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">DATA RESERVA</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="250">TEMPO RESTANTE</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for orcamento in recibos_pendentes %}
+                                            <tr>
+                                                <td class="ps-3"><strong class="text-primary">{{ orcamento.codigo_orcamento }}</strong></td>
+                                                <td class="text-muted">{{ orcamento.data_reserva|date:"d/m/Y H:i" }}</td>
+                                                <td class="text-muted">
+                                                    <span class="d-block text-dark font-weight-bold">{{ orcamento.nome_completo_aluno }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ orcamento.matricula_aluno }}</small>
+                                                </td>
+                                                <td>
+                                                    <span class="small text-warning font-weight-bold">
+                                                        <i class="fas fa-clock mr-1"></i> Expira em:
+                                                    </span>
+                                                    <span class="badge badge-warning p-2 text-dark countdown-timer font-weight-bold" 
+                                                        data-deadline="{{ orcamento.data_limite_retirada|date:'Y-m-d H:i:s' }}">
+                                                        Calculando...
+                                                    </span>
+                                                </td>
+                                                <td class="text-center pe-3">
+                                                    <a href="{% url 'reserva:reserva_recibo_atendente' orcamento.codigo_orcamento %}" class="btn btn-sm btn-outline-primary fw-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>             
+                    </div>
+                {% endif %}
+            </div>
+            
+            <div id="bloco-recibos-em_atendimento">
+                {% if recibos_em_atendimentos %}
+                    <div class="card shadow-sm border-secondary mt-2 m-3">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-secondary mb-0"><i class="bi bi-person-check-fill text-secondary me-1"></i> ATENDENDO</h6>
+                             
+                            <a href="#" data-toggle="collapse" data-target="#collapse_em_atendimento" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-secondary"></i>
+                            </a>
+                        </header>
+        
+                        <div class="collapse show" id="collapse_em_atendimento">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="text-muted table-light">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="200">DATA</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for orcamento in recibos_em_atendimentos %}
+                                            <tr>
+                                                <td class="ps-3"><strong class="text-primary">{{ orcamento.codigo_orcamento }}</strong></td>
+                                                <td class="text-muted">
+                                                    <span class="d-block text-dark font-weight-bold">{{ orcamento.nome_completo_aluno }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ orcamento.matricula_aluno }}</small>
+                                                </td>
+                                                <td class="text-muted">{{ orcamento.data_reserva|date:"d/m/Y H:i" }}</td>
+                                                
+                                                <td class="text-center pe-3">
+                                                    <a href="{% url 'reserva:reserva_recibo_atendente' orcamento.codigo_orcamento %}" class="btn btn-sm btn-outline-primary fw-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>             
+                    </div>
+                {% endif %}
+            </div>
+            
+
+            <div id="bloco-recibos-retirado">
+                {% if pedidos_retirados %}
+                    <div class="card shadow-sm border-secondary mt-2 m-3">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-secondary mb-0">
+                                <i class="bi bi-box-seam-fill text-secondary me-1"></i> RETIRADOS | ENTREGUES
+                            </h6>
+                            <a href="#" data-toggle="collapse" data-target="#collapse_retirado" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-secondary"></i>
+                            </a>
+                        </header>
+
+                        <div class="collapse show" id="collapse_retirado">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="text-muted table-light">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="200">DATA RETIRADA</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pedido in pedidos_retirados %}
+                                            <tr>
+                                                <td class="ps-3">
+                                                    <strong class="text-primary">{{ pedido.codigo_pedido }}</strong>
+                                                </td>
+                                                <td class="text-muted">
+                                                    <!-- Lendo os dados persistidos direto do PedidoReserva de forma segura -->
+                                                    <span class="d-block text-dark font-weight-bold">{{ pedido.nome_completo }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ pedido.matricula }}</small>
+                                                </td>
+                                                
+                                                <td>
+                                                    <i class="bi bi-calendar3 text-secondary mr-1"></i> 
+                                                    {{ pedido.data_retirada|date:"d/m/Y H:i" }}
+                                                </td>
+                                                <td class="text-center pe-3">
+                                                    <!-- Apontando com segurança para a rota histórica de Pedidos Concluídos -->
+                                                    <a href="{% url 'reserva:pedido_recibo_atendente' pedido.codigo_pedido %}" 
+                                                    class="btn btn-sm btn-outline-info font-weight-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>             
+                    </div>
+                {% endif %}
+            </div>
+           
+            <div id="bloco-recibos-devolvido">
+                {% if pedidos_devolucoes %}
+                    <div class="card shadow-sm border-secondary mt-2 m-3">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-secondary mb-0">
+                                <i class="bi bi-box-arrow-in-right text-secondary me-1"></i> DEVOLVIDO | RECEBIDO
+                            </h6>
+                            <a href="#" data-toggle="collapse" data-target="#collapse_devolucoes" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-secondary"></i>
+                            </a>
+                        </header>
+
+                        <div class="collapse show" id="collapse_devolucoes">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="text-muted table-light">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="200">DATA DEVOLVIDO</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pedido in pedidos_devolucoes %}
+                                            <tr>
+                                                <td class="ps-3">
+                                                    <strong class="text-primary">{{ pedido.codigo_pedido }}</strong>
+                                                </td>
+                                                <td class="text-muted">
+                                                    <!-- Lendo os dados persistidos direto do PedidoReserva de forma segura -->
+                                                    <span class="d-block text-dark font-weight-bold">{{ pedido.nome_completo }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ pedido.matricula }}</small>
+                                                </td>
+                                                
+                                                <td>
+                                                    <i class="bi bi-calendar3 text-secondary mr-1"></i> 
+                                                    {{ pedido.data_devolucao|date:"d/m/Y H:i" }}
+                                                </td>
+                                                <td class="text-center pe-3">
+                                                    <!-- Apontando com segurança para a rota histórica de Pedidos Concluídos -->
+                                                    <a href="{% url 'reserva:pedido_recibo_atendente' pedido.codigo_pedido %}" 
+                                                    class="btn btn-sm btn-outline-info font-weight-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>             
+                    </div>
+                {% endif %}
+            </div>
+
+            <div id="bloco-recibos-concluido">
+                {% if pedidos_concluidos %}
+                    <div class="card shadow-sm border-primary mt-2 m-3">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-secondary mb-0">
+                                <i class="bi bi-box-seam-fill text-primary me-1"></i> CONCLUIDOS 
+                            </h6>
+                            <a href="#" data-toggle="collapse" data-target="#collapse_concluido" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-primary"></i>
+                            </a>
+                        </header>
+
+                        <div class="collapse show" id="collapse_concluido">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover align-middle mb-0 text-center">
+                                    <thead class="text-muted table-light">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="200">DATA EMITIDO</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for pedido in pedidos_concluidos %}
+                                            <tr>
+                                                <td class="ps-3">
+                                                    <strong class="text-primary">{{ pedido.codigo_pedido }}</strong>
+                                                </td>
+                                                <td class="text-muted">
+                                                    <!-- Lendo os dados persistidos direto do PedidoReserva de forma segura -->
+                                                    <span class="d-block text-dark font-weight-bold">{{ pedido.nome_completo }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ pedido.matricula }}</small>
+                                                </td>
+                                                
+                                                <td>
+                                                    <i class="bi bi-calendar3 text-secondary mr-1"></i> 
+                                                    {{ pedido.data_retirada|date:"d/m/Y H:i" }}
+                                                </td>
+                                                <td class="text-center pe-3">
+                                                    
+                                                    <a href="{% url 'reserva:pedido_recibo_atendente' pedido.codigo_pedido %}" 
+                                                    class="btn btn-sm btn-outline-info font-weight-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>             
+                    </div>
+                {% endif %}
+            </div>
+           
+
+            <div id="bloco-recibos-expirado">
+                {% if recibos_expirados %}
+                    <div class="card shadow-sm border-danger m-3">
+                        <header class="card-header bg-light d-flex justify-content-between align-items-center">
+                            <h6 class="title text-danger mb-0"><i class="bi bi-exclamation-octagon-fill"></i> RESERVAS EXPIRADAS (PRAZO ESGOTADO)</h6>
+                            <a href="#" data-toggle="collapse" data-target="#collapse_expirados" aria-expanded="true">
+                                <i class="icon-control fa fa-chevron-down text-danger"></i>
+                            </a>
+                        </header>
+                
+                        <div class="collapse show" id="collapse_expirados">
+                            <div class="table-responsive-md">
+                                <table class="table table-hover mb-0 text-center align-middle">
+                                    <thead class="table-danger text-danger">
+                                        <tr>
+                                            <th scope="col" class="ps-3" width="150">CÓDIGO</th>
+                                            <th scope="col" width="200">USUÁRIO</th>
+                                            <th scope="col" width="200">DATA</th>
+                                            <th scope="col" class="text-center pe-3" width="100">VISUALIZAR</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for orcamento in recibos_expirados %}
+                                            
+                                            <tr class="table-light">
+                                                <td class="ps-3"><strong class="text-danger">{{ orcamento.codigo_orcamento }}</strong></td>
+                                                <td class="text-muted">
+                                                    <span class="d-block text-dark font-weight-bold">{{ orcamento.nome_completo_aluno }}</span>
+                                                    <small class="text-muted"><i class="bi bi-card-text"></i> Matrícula: {{ orcamento.matricula_aluno }}</small>
+                                                </td>
+                                                <td class="text-muted">
+                                                    <small class="d-block">
+                                                        Emitido: {{ orcamento.data_reserva|date:"d/m/Y H:i" }} 
+                                                    </small>
+                                                    <small class="text-danger">
+                                                        Expirado: {{ orcamento.data_limite_retirada|date:"d/m/Y H:i" }}
+                                                    </small> 
+    
+                                                </td>
+                                                <td>
+                                                    <a href="{% url 'reserva:reserva_recibo_atendente' orcamento.codigo_orcamento %}" class="btn btn-sm btn-outline-info fw-bold">
+                                                        <i class="bi bi-file-earmark-text"></i> Recibo
+                                                    </a>
+                                                </td>
+                                            </tr>
+        
+                                            
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>             
+                        </div>
+                    </div>
+                    
+                {% endif %}
+
+            </div>
+
+            <div id="bloco-vazio-global">
+                {% if not recibos_pendentes and not recibos_expirados and not recibos_em_atendimentos and not pedidos_retirados and not pedidos_devolucoes and not pedidos_concluidos%}
+                    <div class="text-center py-5 text-muted">
+                        <i class="bi bi-inbox display-4 d-block mb-2 text-black-50" style="opacity: 0.3;"></i>
+                        Nenhum registro encontrado para a pesquisa ou filtro selecionado.
+                    </div>
+                {% endif %}
+
+            </div>
+          
+        </div>
+
+
+        
+        
+        
+    </div>
+
+
+</section>
+
+<script>
+    let versoesLocais = {
+        pendente: null,
+        em_atendimento: null,
+        retirado: null,
+        devolvido: null,
+        concluido: null,
+        expirado: null
+    };
+
+    function monitorarStatusIndividuais() {
+        fetch("{% url 'checar_versao_recibos' %}")
+        .then(response => response.json())
+        .then(versoesServidor => {
+            
+            if (versoesLocais.pendente === null) {
+                versoesLocais = { ...versoesServidor };
+                return;
+            }
+            
+            let houveMudanca = false;
+
+            Object.keys(versoesServidor).forEach(status => {
+                if (versoesServidor[status] !== versoesLocais[status]) {
+                    console.log(`O status [${status}] mudou! Atualizando bloco correspondente...`);
+                    houveMudanca = true;
+
+                    fetch(window.location.pathname + window.location.search)
+                    .then(res => res.text())
+                    .then(htmlBruto => {
+                        const parser = new DOMParser();
+                        const documentoVirtual = parser.parseFromString(htmlBruto, 'text/html');
+                        
+                        const idAlvo = `bloco-recibos-${status}`;
+                        const alvoDinamico = document.getElementById(idAlvo);
+                        const dadosNovos = documentoVirtual.getElementById(idAlvo);
+                        
+                        if (alvoDinamico && dadosNovos) {
+                            alvoDinamico.innerHTML = dadosNovos.innerHTML;
+                            versoesLocais[status] = versoesServidor[status];
+                        }
+                        
+                        //A MÁGICA PARA O CABEÇALHO AQUI:
+                        const cabecalhoOriginal = document.getElementById('contador-busca-painel');
+                        const cabecalhoNovo = documentoVirtual.getElementById('contador-busca-painel');
+                        if (cabecalhoOriginal && cabecalhoNovo) {
+                            cabecalhoOriginal.innerHTML = cabecalhoNovo.innerHTML;
+                        
+                        }
+
+                        // Sincroniza também a caixinha de aviso "Nenhum registro encontrado"
+                        const avisoGlobal = document.getElementById('bloco-vazio-global');
+                        const novoAvisoGlobal = documentoVirtual.getElementById('bloco-vazio-global');
+                        if (avisoGlobal && novoAvisoGlobal) {
+                            avisoGlobal.innerHTML = novoAvisoGlobal.innerHTML;
+                        }
+
+                        // Reatribui a escuta dos cronômetros se a função existir globalmente
+                        if (typeof atualizarCronometros === 'function') {
+                            atualizarCronometros();
+                        }
+                    });
+                }
+            });
+        })
+        .catch(err => console.error("Erro ao escutar chaves individuais do Redis:", err));
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        setInterval(monitorarStatusIndividuais, 3000);
+    });
+</script>
+
+
+// mostrar relogio recibo PENDENTE 
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        function atualizarCronometros() {
+            const timers = document.querySelectorAll('.countdown-timer');
+            
+            timers.forEach(timer => {
+                const deadlineStr = timer.getAttribute('data-deadline').replace(/-/g, '/');
+                const deadline = new Date(deadlineStr).getTime();
+                const agora = new Date().getTime();
+                const diferenca = deadline - agora;
+
+                if (diferenca <= 0) {
+                    timer.textContent = "Expirado";
+                    timer.classList.remove('badge-warning');
+                    timer.classList.add('badge-danger');
+                    // Recarrega a página após expirar para o Celery sincronizar visualmente
+                    setTimeout(() => { location.reload(); }, 2000);
+                } else {
+                    const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+                    const segundos = Math.floor((diferenca % (1000 * 60)) / 1000);
+                    
+                    // Formata com o zero à esquerda se for menor que 10
+                    const minStr = minutos < 10 ? '0' + minutos : minutos;
+                    const segStr = segundos < 10 ? '0' + segundos : segundos;
+
+                    timer.textContent = `${minStr}:${segStr} min`;
+                }
+            });
+        }
+
+        // Executa imediatamente e atualiza a cada 1 segundo
+        atualizarCronometros();
+        setInterval(atualizarCronometros, 1000);
+    });
+</script>
+
+{% endblock %}

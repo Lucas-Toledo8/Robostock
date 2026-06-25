@@ -1,0 +1,391 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<div class="container mt-4 padding-y min-vh-100">
+
+    {% if messages %}
+        {% for message in messages %}
+            
+            {# ================= ALERT DE ERRO / AVISO ================= #}
+            {% if message.tags == 'error' or message.tags == 'warning' %}
+                <div class="container-fluid p-0 mb-3">
+                    <div class="row no-gutters justify-content-center align-items-center">
+                        <div class="col-10 col-md-6 col-lg-4">
+                            <div class="alert alert-warning alert-dismissible fade show m-0 shadow-sm border-danger" role="alert" style="border-radius: 15px; border-width: 2px;">
+                                <div class="d-flex align-items-start" style="max-width: 380px;">
+                                    <img src="{% static 'images/items/ROBO_nadaEncontrado.png' %}" style="width: 80px; height: auto;" alt="RoboStock">
+                                    <div class="ml-2 align-self-center">
+                                        <ul class="pl-3 m-0" style="list-style-type: disc;">
+                                            <li class="small text-dark font-weight-bold">{{ message }}</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+            {# ================= ALERT DE SUCESSO ================= #}
+            {% if message.tags == 'success' %}
+                <div class="container mt-3 mb-3">
+                    <div class="row justify-content-center">
+                        <div class="col-md-8 col-lg-6">
+                            <div class="alert alert-success alert-dismissible fade show shadow-sm border-success" role="alert" style="border-radius: 15px;">
+                                <div class="d-flex align-items-center">
+                                    <div class="mr-3">
+                                        <img src="{% static 'images/logo.png' %}" style="width: 60px; height: auto;" alt="RoboStock">
+                                    </div>
+                                    
+                                    <div class="flex-grow-1">
+                                        <h5 class="alert-heading mb-1">Excelente!</h5>
+                                        <p class="mb-0 small font-weight-bold">{{ message }}</p>
+                                    </div>
+
+                                    
+                                </div>
+                                
+                                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                                    <span aria-hidden="true">&times;</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+
+        {% endfor %}
+    {% endif %}
+
+
+    <h2 class="text-light">Gestão de Estoque</h2>
+
+    <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active" id="categoria-tab" data-bs-toggle="tab" data-bs-target="#categoria" type="button">Categorias</button>
+        </li>
+        <li class="nav-item">
+            <button class="nav-link" id="produto-tab" data-bs-toggle="tab" data-bs-target="#produto" type="button">Produtos</button>
+        </li>
+    </ul>
+    <div class="tab-content mt-3 align-middle">
+        <!--CATEGORIAS-->
+        <div class="tab-pane fade show active" id="categoria" role="tabpanel">
+            <div class="d-flex justify-content-between mb-3">
+                <h3 class="text-light">Categorias</h3>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#categoriaModal">
+                 <i class="bi bi-plus-circle"></i> Nova Categoria
+                </button>
+                
+            </div>
+            <div class="card p-2">
+
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6;">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 1;">
+                            <tr>
+                                <th>Nome</th>
+                                <th class="text-center">Visualizar</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        
+                            {% for cat in categorias %}
+                            <tr>
+                                <td>{{ cat.nome }}</td>
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-info" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#detalhesModal"
+                                        data-nome="{{ cat.nome }}"
+                                        data-descricao="{{ cat.descricao }}"
+                                        {% if cat.imagem %}data-imagem="{{ cat.imagem.url }}"{% else %}data-imagem=""{% endif %}>
+                                        Ver Detalhes
+                                    </button>
+                                </td>
+                                
+                                <td class="text-center">
+                                    <a href="{% url 'categoria_editar' cat.slug %}" class="btn btn-sm btn-warning">Editar</a>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModalCat{{ cat.slug }}">
+                                        Excluir
+                                    </button>
+                                </td>
+                            </tr>
+                            <div class="modal fade" id="deleteModalCat{{ cat.slug }}" tabindex="-1" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <form method="post" action="{% url 'categoria_deletar' cat.slug %}">
+                                            {% csrf_token %}
+                                            <div class="modal-body">
+                                                <p>Tem certeza que deseja excluir a categoria <strong>{{ categoria.nome }}</strong>?</p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </tbody>
+                
+                    </table>
+                </div>  
+            </div>
+
+            <!--Modal de Criar e Editar CATEGORIA-->
+            <div class="modal fade" id="categoriaModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{% if form_categoria.instance.slug %}Editar Categoria{% else %}Nova Categoria{% endif %}</h5>
+                            <a href="{% url 'gestao_estoque' %}"  class="btn-close"></a>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post" enctype="multipart/form-data" 
+                                    {% if form_categoria.instance.slug %}
+                                        action="{% url 'categoria_editar' form_categoria.instance.slug %}"
+                                    {% else %}
+                                        action="{% url 'categoria_criar' %}"
+                                    {% endif %}>
+                                    {% if categoria.imagem %}
+                                        <img class="img-fluid p-2" src="{{ categoria.imagem.url }}" alt="{{ categoria.nome }}">
+                                    {% endif %}
+
+                                {% csrf_token %}
+                                {{ form_categoria.as_p }}
+                                
+                                
+                                <button type="submit" class="btn btn-primary">
+                                    {% if form_categoria.instance.slug %}
+                                        Salvar Alteração
+                                    {% else %}
+                                        Salva
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!--Modal Detalhes-->
+            <div class="modal fade" id="detalhesModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="detalheNome"></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="text-center">
+                                <img id="detalheImagem" src="" alt="Imagem" class="img-fluid mb-3" style="max-height: 200px;">
+
+                            </div>
+                            <div class="alert-warning p-2 rounded">
+                                <span class="text-dark text-start font-weight-bold">Descrição:</span>
+                                <p class="text-justify mt-2" id="detalheDescricao"></p>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+
+        
+        <!--PRODUTOS-->
+        <div class="tab-pane fade" id="produto" role="tabpanel">
+            <div class="d-flex justify-content-between mb-3">
+                <h3 class="text-light">Produtos</h3>
+                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#produtoModal">
+                 <i class="bi bi-plus-circle"></i> Nova Produto
+                </button>
+                
+            </div>
+            <div class="card p-2">
+
+                <div class="table-responsive" style="max-height: 400px; overflow-y: auto; border: 1px solid #dee2e6;">
+                    <table class="table table-striped table-hover mb-0">
+                        <thead class="table-dark" style="position: sticky; top: 0; z-index: 1;">
+                            <tr>
+                                <th>Nome</th>
+                                <th>Categoria</th>
+                                <th class="text-center">Visualizar</th>
+                                <th class="text-center">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        
+                            {% for produto in produtos_lista %}
+                                <tr>
+                                    <td>{{ produto.nome }}</td>
+                                    <td>{{ produto.categoria.nome }}</td>
+                                    <td class="text-center">
+                                        <button type="button" class="btn btn-info" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#detalhesModalproduto"
+                                            data-nome="{{ produto.nome }}"
+                                            data-preco="{{ produto.preco }}"
+                                            data-estoque="{{ produto.estoque }}"
+                                            data-descricao="{{ produto.descricao }}"
+                                            {% if produto.imagem %}data-imagem="{{ produto.imagem.url }}"{% else %}data-imagem=""{% endif %}>
+                                            Ver Detalhes
+                                        </button>
+                                    </td>
+                                    <td>
+                                        <a href="{% url 'produto_editar' produto.slug %}" class="btn btn-sm btn-warning">Editar</a>
+                                        <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#deleteModalProd{{ produto.slug }}">
+                                            Excluir
+                                        </button>
+                                    </td>
+                                </tr>
+                                <div class="modal fade" id="deleteModalProd{{ produto.slug }}" tabindex="-1" aria-hidden="true">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <form method="post" action="{% url 'produto_deletar' produto.slug %}">
+                                                {% csrf_token %}
+                                                <div class="modal-body">
+                                                    <p>Tem certeza que deseja excluir o produto <strong>{{ produto.nome }}</strong>?</p>
+                                                </div>
+                                                <div class="modal-footer">
+                                                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                                                    <button type="submit" class="btn btn-danger">Confirmar Exclusão</button>
+                                                </div>
+                                            </form>
+                                        </div>
+                                    </div>
+                                </div>
+
+                            {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">Nenhum produto cadastrado.</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                
+                    </table>
+                </div>  
+            </div>
+
+            <!--Modal de Criar e Editar PRODUTO-->
+            <div class="modal fade" id="produtoModal" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title">{% if form_produto.instance.slug %}Editar Produto{% else %}Novo Produto{% endif %}</h5>
+                            <a href="{% url 'gestao_estoque' %}"  class="btn-close"></a>
+                        </div>
+                        <div class="modal-body">
+                            <form method="post" enctype="multipart/form-data" 
+                                {% if form_produto.instance.slug %}
+                                    action="{% url 'produto_editar' form_produto.instance.slug %}"
+                                {% else %}
+                                    action="{% url 'produto_criar' %}"
+                                {% endif %}>
+                                {% csrf_token %}
+                                {% if produto.imagem %}
+                                    <img class="img-fluid p-2" src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+                                {% endif %}
+                                {{ form_produto.as_p }}
+                                
+                            
+                                <button type="submit" class="btn btn-primary">
+                                    {% if form_produto.instance.slug %}
+                                        Salvar Alteração
+                                    {% else %}
+                                        Salva
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!--Modal Detalhes-->
+            <div class="modal fade" id="detalhesModalproduto" tabindex="-1" aria-hidden="true">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="detalheNome"></h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="text-center">
+                                <img id="detalheImagem" src="" alt="Imagem" class="img-fluid mb-3" style="max-height: 200px;">
+                            </div>
+                            <p><strong>Preço:</strong> R$ <span id="detalhePreco"></span></p>
+                            <p><strong>Estoque:</strong> <span id="detalheEstoq"></span> unidades</p>
+                            <div class="alert-warning p-2 rounded">
+                                <span class="font-weight-bold">Descrição:</span>
+                                <p class="text-justify mt-2" id="detalheDescricao"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            
+
+
+        </div>
+    </div>
+</div>
+
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        // 1. Abertura automática de Modais de Edição
+        // Se for edição de PRODUTO
+        {% if form_produto and form_produto.instance.slug %}
+            var prodModal = new bootstrap.Modal(document.getElementById('produtoModal'));
+            prodModal.show();
+            // Força a aba de produtos a ficar ativa
+            document.querySelector('#produto-tab').click();
+        
+        // Se for edição de CATEGORIA
+        {% elif form_categoria and form_categoria.instance.slug %}
+            var catModal = new bootstrap.Modal(document.getElementById('categoriaModal'));
+            catModal.show();
+            // Força a aba de categorias a ficar ativa
+            document.querySelector('#categoria-tab').click();
+        {% endif %}
+    });
+
+    // 2. Detalhes (Categorias e Produtos)
+    document.addEventListener('show.bs.modal', function (event) {
+        var button = event.relatedTarget;
+        var modal = event.target;
+
+        // Se for modal de detalhes de Categoria
+        if (modal.id === 'detalhesModal') {
+            modal.querySelector('#detalheNome').textContent = button.getAttribute('data-nome');
+            modal.querySelector('#detalheDescricao').textContent = button.getAttribute('data-descricao');
+            modal.querySelector('#detalheImagem').src = button.getAttribute('data-imagem');
+        }
+
+        // Se for modal de detalhes de Produto
+        if (modal.id === 'detalhesModalproduto') {
+            modal.querySelector('#detalheNome').textContent = button.getAttribute('data-nome');
+            modal.querySelector('#detalheDescricao').textContent = button.getAttribute('data-descricao');
+            modal.querySelector('#detalhePreco').textContent = button.getAttribute('data-preco');
+            modal.querySelector('#detalheEstoq').textContent = button.getAttribute('data-estoque');
+            modal.querySelector('#detalheImagem').src = button.getAttribute('data-imagem');
+        }
+    });
+
+   
+</script>
+{% endblock %}

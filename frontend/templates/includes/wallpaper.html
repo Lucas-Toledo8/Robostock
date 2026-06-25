@@ -1,0 +1,82 @@
+{% load static %}
+
+ 
+<canvas id="canvas-robotica" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; background-color: #0b0c0c;"></canvas>
+
+<style>
+    body { 
+        margin: 0; 
+        padding: 0;  
+    }
+    /* Se o seu conteúdo sumir, adicione uma classe ao seu container principal com z-index: 1 */
+</style>
+
+
+
+<script>
+    (function() {
+        const canvas = document.getElementById('canvas-robotica');
+        const ctx = canvas.getContext('2d');
+        let width, height, particles = [];
+
+        function init() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', init);
+        init();
+
+        class CircuitLine {
+            constructor() { this.reset(); }
+
+            reset() {
+                // AGORA: Em vez de apenas no centro, nasce em qualquer lugar da tela
+                this.x = Math.random() * width; 
+                this.y = Math.random() * height;
+                
+                // Mantém os ângulos de 45°/90° de eletrônica
+                this.angle = (Math.floor(Math.random() * 8) * Math.PI) / 4;
+                this.speed = 0.5; // circuito seja mais rápido ou mais lento
+                this.life = 1; // Para trilhas mais longas só aumente
+                this.maxLife = Math.random() * 80 + 40;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.lineWidth = 1.5; // Para um visual mais delicado, típico de trilhas de PCB
+                // Cor grafite sutil para o fundo branco
+                ctx.strokeStyle = 'rgba(255, 143, 23, 0.8)'; 
+                ctx.moveTo(this.x, this.y);
+
+                this.x += Math.cos(this.angle) * this.speed;
+                this.y += Math.sin(this.angle) * this.speed;
+
+                ctx.lineTo(this.x, this.y);
+                ctx.stroke();
+
+                this.life++;
+
+                // Curvas de 45 graus típicas de trilhas de Arduino
+                if (Math.random() < 0.05) {
+                    this.angle += (Math.random() > 0.5 ? 1 : -1) * Math.PI / 4;
+                }
+
+                if (this.life > this.maxLife || this.x < 0 || this.x > width || this.y < 0 || this.y > height) {
+                    this.reset();
+                }
+            }
+        }
+
+        // Aumentamos para 60 trilhas para preencher melhor a tela toda
+        for (let i = 0; i < 60; i++) particles.push(new CircuitLine());
+
+        function animate() {
+            ctx.fillStyle = 'rgba(255, 255, 255, 0)'; 
+            ctx.fillRect(0, 0, width, height);
+            particles.forEach(p => p.draw());
+            requestAnimationFrame(animate);
+        }
+        animate();
+    })();
+</script>
+

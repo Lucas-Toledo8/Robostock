@@ -1,0 +1,229 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+
+
+
+{% block content %}
+
+<section class="container padding-y min-vh-100 mt-2 mb-2">
+    
+    <div class="d-flex align-items-center justify-content-between">
+        <h2 class="text-light">Relatório Analítico de Inventário</h2>
+        <a href="{% url 'painel_tecnico' %}" class="btn btn-secondary mt-3">Voltar ao Painel</a>
+
+    </div>
+    <hr class="text-light">
+    <div class="d-flex">
+
+        <div class="card shadow-sm mt-4 w-40 mr-2">
+            <div class="card-header bg-white">
+                <h5>Relatório Pedidos Concluidos</h5>
+            </div>
+            <div class="card-body">
+                <canvas id="graficoInventario"></canvas>
+            </div>
+        </div>
+    
+        
+    
+        <div class="card shadow-sm mt-4 w-30 mr-2">
+            <div class="card-header d-flex align-items-center justify-content-between">
+                <h5>Itens Retirados <strong> Total: {{ soma_total_levados }}</strong></h5>
+                
+            </div>
+            <div class="card-body">
+                <div style="max-height: 400px; overflow-y: auto;">
+                    <table class="table table-hover">
+                        <thead style="position: sticky; top: 0; background: #f8f9fa;">
+                            <tr>
+                                <th>Descrição do Item</th>
+                                <th>Qtd Levada</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for item in itens_levados %}
+                            <tr>
+                                <td>{{ item.produto__nome }}</td>
+                                <td class="text-center">{{ item.total_levado }}</td> 
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                </div>
+            </div>
+        </div>
+
+
+
+        <div class="card bg-light mt-4 p-3 w-30">
+            <h3 class="mb-4">Relatório Técnico de Pedidos</h3>
+
+            <div class="card bg-warning mb-4 p-3 shadow-sm">
+                <form method="GET" class="row g-3 align-items-end">
+                    <div class="col-md-4">
+                        <label class="form-label">Data Inicial:</label>
+                        <input type="date" name="data_inicio" class="form-control" value="{{ request.GET.data_inicio }}">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">Data Final:</label>
+                        <input type="date" name="data_fim" class="form-control" value="{{ request.GET.data_fim }}">
+                    </div>
+                    <div class="col-md-4">
+                        <button type="submit" class="btn-sm btn-primary">Filtrar</button>
+                        <a href="{% url 'relatorio_tecnico' %}" class="btn-sm btn-secondary">Limpar</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="card mb-4 p-2 shadow-sm">
+                <h5>Resumo do Período Selecionado</h5>
+                <table class="table table-hover mt-3">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Status</th>
+                            <th>Qtd Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Retirada</strong></td><td>{{ estatisticas.RETIRADA }}</td></tr>
+                        <tr><td><strong>Devolvido</strong></td><td>{{ estatisticas.DEVOLVIDO }}</td></tr>
+                        <tr><td><strong>Em Análise</strong></td><td>{{ estatisticas.EM_ANALISE }}</td></tr>
+                        <tr><td><strong>Concluído</strong></td><td>{{ estatisticas.CONCLUIDO }}</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+
+
+        
+
+
+    </div>
+
+
+
+    <div class="card mt-3 p-2">
+        <form method="GET" class="mb-3">
+            <select name="filtro" class="form-select form-select-sm d-inline-block w-auto">
+                <option value="disponivel" {% if tipo_selecionado == 'disponivel' %}selected{% endif %}>Disponível</option>
+                <option value="defeito" {% if tipo_selecionado == 'defeito' %}selected{% endif %}>Defeito</option>
+                <option value="perdido" {% if tipo_selecionado == 'perdido' %}selected{% endif %}>Perdido</option>
+                <option value="ausente" {% if tipo_selecionado == 'ausente' %}selected{% endif %}>Ausente</option>
+            </select>
+            
+            <button type="submit" class="btn btn-primary btn-sm">Filtrar</button>
+        </form>
+
+        <div style="max-height: 400px; overflow-y: auto;">
+            <table class="table table-hover">
+                <thead style="position: sticky; top: 0; background: white;">
+                    <tr>
+                        <th>Usuário</th>
+                        <th>Pedido</th>
+                        <th>Produto</th>
+                        <th>Status</th>
+                        <th>Quantidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in relatorio %}
+                    <tr>
+                        <td>{{ item.usuario }}</td>
+                        <td>{{ item.pedido }}</td>
+                        <td>{{ item.produto }}</td>
+                        <td>
+                            {% if item.tipo_tag == 'disponivel' %}
+                                <span class="badge bg-success">Disponível</span>
+                            {% elif item.tipo_tag == 'defeito' %}
+                                <span class="badge bg-danger">Defeito</span>
+                            {% elif item.tipo_tag == 'perdido' %}
+                                <span class="badge bg-warning text-dark">Perdido</span>
+                            {% elif item.tipo_tag == 'ausente' %}
+                                <span class="badge bg-secondary">Ausente</span>
+                            {% else %}
+                                <span class="badge bg-light text-dark">{{ item.tipo_tag }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-center">{{ item.qtd_exibida }}</td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" class="text-center">Nenhum item encontrado com este filtro.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+   
+    
+
+
+
+
+
+
+
+
+
+
+
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const ctx = document.getElementById('graficoInventario').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut', // Gráfico de rosca
+        data: {
+            labels: {{ dados_grafico.labels|safe }},
+            datasets: [{
+                data: {{ dados_grafico.data|safe }},
+                backgroundColor: {{ dados_grafico.backgroundColors|safe }}
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+
+
+
+<script>
+    const ctxDiario = document.getElementById('graficoBarrasDiario').getContext('2d');
+    // Recebendo os dados do Django
+    const dadosDiarios = {{ dados_diarios|safe }};
+    const dias = Array.from({length: 31}, (_, i) => i + 1);
+
+    new Chart(ctxDiario, {
+        type: 'bar',
+        data: {
+            labels: dias,
+            datasets: [
+                { label: 'Retirada', data: dias.map(d => dadosDiarios[d].RETIRADA), backgroundColor: '#0d6efd' },
+                { label: 'Devolvido', data: dias.map(d => dadosDiarios[d].DEVOLVIDO), backgroundColor: '#dc3545' },
+                { label: 'Em Análise', data: dias.map(d => dadosDiarios[d].EM_ANALISE), backgroundColor: '#ffc107' },
+                { label: 'Concluído', data: dias.map(d => dadosDiarios[d].CONCLUIDO), backgroundColor: '#198754' }
+            ]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                x: { stacked: true, title: { display: true, text: 'Dia do Mês' } },
+                y: { stacked: true, beginAtZero: true, max: 300, title: { display: true, text: 'Quantidade de Pedidos' } }
+            }
+        }
+    });
+</script>
+
+
+{% endblock %}

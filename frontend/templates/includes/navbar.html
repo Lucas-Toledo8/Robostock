@@ -1,0 +1,144 @@
+{% load static %}
+
+
+{% include 'includes/modal.html' %}
+{% include 'atendente/modal_atendente.html' %}
+{% include 'tecnico/modal_tecnico.html' %}
+
+<header class="section-header bg-warning sticky-top">
+  
+  <section class="header-main border-bottom">
+    <div class="container">
+      <div class="row align-items-center">
+        <div class="col-lg-1 col-md-3 col-6">
+          
+          <a href="{% url 'home' %}" class="brand-wrap"><img src="{% static 'images/logo.png' %}" style="width: 100px; height: 75px; margin-right: 10px;" /></a> <!-- brand-wrap.// -->
+        </div>
+        <div class="col-lg col-sm col-md col-6 flex-grow-0">
+          <div class="category-wrap dropdown d-inline-block float-right">
+            <button type="button" class="btn btn-secondary dropdown-toggle" data-toggle="dropdown"><i class="fa fa-bars"></i> Categoria</button>
+            <div class="dropdown-menu">
+              <a class="dropdown-item" href="{% url 'home' %}">Todos</a>
+              {% for categoria in listarCategorias %}
+                <a class="dropdown-item" href="{{ categoria.get_url }}">{{ categoria.nome }}</a>
+              {% endfor %}
+            </div>
+          </div> <!-- category-wrap.// -->
+        </div> <!-- col.// -->
+
+        
+        
+        <div class="col-lg col-md-6 col-sm-12 col">
+          <form action="{% url 'buscar' %}" class="search" method="get">
+            <div class="input-group">
+              <div class="input-group-append" style="width: 100%;">
+                <input type="text" class="form-control" name="keyword" style="width:100%;" placeholder="Search" />
+                <button class="btn btn-primary" type="submit"><i class="fa fa-search"></i></button>
+              </div>
+            </div>
+          </form> <!-- search-wrap .end// -->
+        </div> <!-- col.// -->
+
+        <div class="col-lg-3 col-sm-6 col-8 order-2 order-lg-3">
+          <div class="d-flex justify-content-end mb-3 mb-lg-0">
+             
+            <div class="widget-header">
+              {% if request.user.is_authenticated %}
+                <small class="title text-muted">Bem-vindo, 
+                  {% if request.user.is_atendente %}
+                    {{ atendente_logado.first_name }}!
+                  {% elif request.user.is_tecnico %}
+                    {{ tecnico_logado.first_name }}!
+                  {% elif request.user.is_professor %}
+                    {{ professor_logado.first_name }}!
+                  {% else %}
+                    {{ perfil_logado.first_name }}!
+                  {% endif %}
+                </small>
+                <div>
+                  {% if request.user.is_atendente %}
+                    <a href="{% url 'painel_atendente' %}" style="text-decoration: none;">Painel</a> 
+                  {% elif request.user.is_tecnico %}
+                    <a href="{% url 'painel_tecnico' %}" style="text-decoration: none;">Painel</a> 
+                  {% else %}
+                    <a href="{% url 'perfil' slug=request.user.nomeUsuario %}" style="text-decoration: none;">Meu Perfil</a> 
+                  {% endif %}
+                  <span class="text-white">|</span>
+                  <!-- link que faz logout sem modal-->
+                  <a class="" data-bs-toggle="modal" data-bs-target="#logoutModal"><i class="fa fa-sign-out-alt link-danger abbr" title="Sair"></i></a>
+                  
+                </div>
+                
+
+
+
+              {% else %}
+                  <small class="title text-muted">Bem-vindo, Visitante!</small>
+                  <div>
+                    <a href="{% url 'login' %}" style="text-decoration: none;">Entrar</a> 
+                    <span class="text-white">|</span>
+                    <a href="{% url 'registrar' %}" style="text-decoration: none;">Cadastre-se</a>
+                  </div>
+              {% endif %}
+            </div>
+            
+
+            {% if request.user.is_authenticated %}
+              {% if request.user.is_atendente %}
+                
+                    
+                <div class="category-wrap dropdown d-inline-block float-right">
+                    <a href="#" class="widget-header pl-3 ml-3" data-toggle="dropdown">
+                        <div class="icon icon-sm rounded-circle border bg d-flex align-items-center">
+                            <img class="img-thumbnail rounded-circle" src="{{ atendente_logado.profile_picture.url }}" alt="Foto do Atendente" width="auto">
+                        </div>
+                        <span class="badge badge-pill badge-danger notify"><i class="fa fa-bars"></i></span>
+                    </a>
+
+                    <div class="dropdown-menu">
+                      <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#PerfilAtendenteModal" href="#">Perfil</a>
+                      
+                    </div>
+                </div>
+              {% elif request.user.is_tecnico %}
+                <div class="category-wrap dropdown d-inline-block float-right">
+                    <a href="#" class="widget-header pl-3 ml-3" data-toggle="dropdown">
+                        <div class="icon icon-sm rounded-circle border bg d-flex align-items-center">
+                            <img class="img-thumbnail rounded-circle" src="{{ tecnico_logado.profile_picture.url }}" alt="Foto do tecnico" width="auto">
+                        </div>
+                        <span class="badge badge-pill badge-danger notify"><i class="fa fa-bars"></i></span>
+                    </a>
+
+                    <div class="dropdown-menu">
+                      <a class="dropdown-item" data-bs-toggle="modal" data-bs-target="#PerfilTecnicoModal" href="#">Perfil</a>
+            
+                    </div>
+                </div>
+                
+               
+              {% else %}
+                <a href="{% url 'carrinho' %}" class="widget-header pl-3 ml-3">
+                  <div class="icon icon-sm rounded-circle border bg">
+                    <i class="fa fa-shopping-cart"></i>
+                  </div>
+                  <span class="badge badge-pill badge-danger notify">{{ car_cont }}</span>
+                </a>
+              {% endif %}
+            {% else %}
+                <a href="{% url 'carrinho' %}" class="widget-header pl-3 ml-3">
+                  <div class="icon icon-sm rounded-circle border bg">
+                    <i class="fa fa-shopping-cart"></i>
+                  </div>
+                  <span class="badge badge-pill badge-danger notify">{{ car_cont }}</span>
+                </a>
+            {% endif %}
+          </div> <!-- widgets-wrap.// -->
+        </div> <!-- col.// -->
+      </div> <!-- row.// -->
+    </div> <!-- container.// -->
+  </section> <!-- header-main .// -->
+</header> <!-- section-header.// -->
+
+
+
+

@@ -1,0 +1,26 @@
+# 1. Ignorar TUDO na raiz
+/*
+
+# 2. Liberar pastas e arquivos específicos 
+!backend/
+!backend/**
+!dados/
+!dados/media/
+!docs/
+!frontend/
+!frontend/**
+!manage.py
+!requirements.txt
+!README.md
+!docker-compose.yml
+!Dockerfile
+!.gitignore
+
+# 3. Ignorar explicitamente o que não deve ir para o Git 
+venv/
+__pycache__/
+*.pyc
+.env
+.vscode/
+.DS_Store
+db.sqlite3

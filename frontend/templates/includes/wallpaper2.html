@@ -1,0 +1,80 @@
+{% load static %}
+
+<canvas id="pcb-spiral" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+       z-index: -1; background-color: #0b0c0c;"></canvas>
+
+<script>
+(function() {
+    const canvas = document.getElementById('pcb-spiral');
+    const ctx = canvas.getContext('2d');
+    let width, height, lines = [];
+
+    // VARIÁVEIS GLOBAIS DE CONTROLE
+    const speedFactor = 0.7;          // velocidade geral (1 = normal, <1 mais lento, >1 mais rápido)
+    const lineColor   = 'rgba(255, 174, 23, 0.76)';  // cor das trilhas
+    const spiralColor = 'rgba(22, 80, 224, 0.89)';  // cor dos espirais
+
+    function init() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', init);
+    init();
+
+    class PCBSpiralLine {
+        constructor() { this.reset(); }
+
+        reset() {
+            this.x = Math.random() * width;
+            this.y = Math.random() * height;
+            this.angle = (Math.floor(Math.random() * 4) * Math.PI) / 2;
+            this.length = 0;
+            this.maxLength = Math.random() * 120 + 60;
+            this.spiralRadius = 0;
+            this.spiralMax = 20 + Math.random() * 20;
+        }
+
+        draw() {
+            // trilha
+            ctx.beginPath();
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = lineColor;
+            ctx.moveTo(this.x, this.y);
+
+            const nx = this.x + Math.cos(this.angle) * this.length;
+            const ny = this.y + Math.sin(this.angle) * this.length;
+
+            ctx.lineTo(nx, ny);
+            ctx.stroke();
+
+            // espiral
+            if (this.length >= this.maxLength) {
+                ctx.beginPath();
+                ctx.strokeStyle = spiralColor;
+                for (let a = 0; a < Math.PI*4; a += 0.1) {
+                    const sx = nx + Math.cos(a) * this.spiralRadius;
+                    const sy = ny + Math.sin(a) * this.spiralRadius;
+                    if (a === 0) ctx.moveTo(sx, sy);
+                    else ctx.lineTo(sx, sy);
+                }
+                ctx.stroke();
+
+                this.spiralRadius += 0.2 * speedFactor;
+                if (this.spiralRadius > this.spiralMax) this.reset();
+            } else {
+                this.length += 1.5 * speedFactor;
+            }
+        }
+    }
+
+    for (let i = 0; i < 40; i++) lines.push(new PCBSpiralLine());
+
+    function animate() {
+        ctx.fillStyle = "rgba(11,12,12,0.2)";
+        ctx.fillRect(0, 0, width, height);
+        lines.forEach(l => l.draw());
+        requestAnimationFrame(animate);
+    }
+    animate();
+})();
+</script>

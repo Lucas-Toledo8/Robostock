@@ -1,0 +1,135 @@
+{% load static %}
+
+<div class="modal fade" id="logoutModal" tabindex="-1" aria-labelledby="logoutModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header bg-warning text-white">
+        <img src="{% static 'images/logo.png' %}" alt="Logo" style="width: 50px; height: auto;">
+        <h5 class="modal-title ml-2" id="logoutModalLabel">Confirmar Saída</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#logoutModal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-dark">
+        Deseja realmente encerrar sua sessão no <strong>RoboStock</strong>?
+      </div>
+      <div class="modal-footer d-flex justify-content-center">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        <form action="{% url 'logout' %}" method="post">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-danger">Sair</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% if request.user.is_authenticated %}
+
+
+ <!-- Modal de Aviso para confirmacao para Gerar codigo de reserva -->
+  <div class="modal fade" id="reservaConfModal" tabindex="-1" aria-labelledby="reservaConfModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-white">
+          <img src="{% static 'images/logo.png' %}" alt="Logo" style="width: 50px; height: auto;">
+          <h5 class="modal-title ml-2" id="reservaConfModalLabel">Confirmar Reserva de Orçamento</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#reservaConfModal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-dark">
+          Deseja realmente confirmar sua reserva <strong>RoboStock</strong>?
+          <hr>
+          <p class="text-justify">Uma vez confirmado será gerando á nota de orçamente, no seu histórico no perfil pode ter até 5 orçamento pendentes e expirado no total.</p>
+        </div>
+        <div class="modal-footer d-flex justify-content-center">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+
+          <form method="POST" action="{% url 'reserva:pre_reserva_termo' %}">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-block w-100">
+              Confirma Reserva
+            </button>
+          </form>
+    
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Modal de Limite registro Bloqueio-->
+  <div class="modal fade" id="reservaLimiteModal" tabindex="-1" aria-labelledby="reservaLimiteModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-danger text-white">
+          <img src="{% static 'images/logo.png' %}" alt="Logo" style="width: 50px; height: auto;">
+          <h5 class="modal-title ml-2" id="reservaLimiteModalLabel">Ação Bloqueada - RoboStock</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#reservaLimiteModal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-dark">
+          <h5 class="text-danger text-center mb-3">
+            <i class="fa fa-exclamation-triangle"></i> Limite Máximo Atingido!
+          </h5>
+          <p class="text-justify">
+            Você possui atualmente <strong>{{ total_limite_reserva }} registros</strong> acumulados no seu histórico entre <strong>Orçamentos salvos</strong> e <strong>Expirados</strong>.
+          </p>
+          <p class="text-muted small">
+            Para evitar a geração excessiva de códigos não utilizados no sistema, o RoboStock limita o acúmulo desses status a no máximo 5 itens. Suas reservas ativas (Pendentes ou Em Atendimento) estão seguras e não entram nessa conta!
+          </p>
+          <hr>
+          <p class="text-center font-weight-bold">Por favor, acesse seu perfil para limpar seu histórico ou reutilizar um orçamento antigo antes de gerar um novo código.</p>
+        </div>
+        <div class="modal-footer d-flex justify-content-center">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Voltar ao Carrinho</button>
+          <a href="{% url 'perfil' slug=request.user.nomeUsuario %}" class="btn btn-warning text-dark fw-bold">
+            Ir para o Perfil <i class="fa fa-arrow-right"></i>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+
+
+
+{% else %}
+
+  <div class="modal fade" id="avisoLoginModal" tabindex="-1" aria-labelledby="avisoLoginModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header bg-warning text-white">
+          <img src="{% static 'images/logo.png' %}" alt="Logo" style="width: 50px; height: auto;">
+          <h5 class="modal-title ml-2" id="avisoLoginModalLabel">Alerta RoboStock</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" data-bs-target="#avisoLoginModal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-dark">
+          Deseja realmente confirmar sua reserva <strong>RoboStock</strong>?
+          <hr>
+          <p class="text-justify">É preciso está logando. Não tem conta? Registra-se </p>
+        </div>
+        <div class="modal-footer d-flex justify-content-center">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+
+          <form action="{% url 'login' %}" method="get" >
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-block w-100">
+              Login
+            </button>
+          </form>
+          
+          <form action="{% url 'registrar' %}" method="get" >
+            {% csrf_token %}
+            <button type="submit" class="btn btn-primary btn-block w-100">
+              Registrar
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endif %}
+
+
+
+
+

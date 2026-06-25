@@ -1,0 +1,91 @@
+version: '3.8'
+
+services:
+  # =============================================
+  # BANCO DE DADOS - PostgreSQL
+  # =============================================
+  db:
+    image: postgres:15-alpine
+    container_name: robostock_db
+    env_file: .env
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # =============================================
+  # CACHE / BROKER - Redis
+  # =============================================
+  redis:
+    image: redis:7-alpine
+    container_name: robostock_redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  # =============================================
+  # MOTOR UNIFICADO - Django (Backend + Frontend + Dados)
+  # =============================================
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: robostock_backend
+    env_file: .env
+    environment:
+      - PYTHONUTF8=1
+    ports:
+      - "8000:8000"
+    # ALINHADO: Aponta para o caminho correto dentro de /backend
+    entrypoint: /backend/scripts/entrypoint.sh
+    command: python manage.py runserver 0.0.0.0:8000
+    volumes:
+      # ALINHADO: O destino no container agora é /backend
+      - ./backend:/backend
+      - ./frontend:/frontend
+      - ./dados:/dados
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+  # =============================================
+  # WORKER - Celery (O teu relógio autónomo)
+  # =============================================
+  celery:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: robostock_celery
+    env_file: .env
+    # ALINHADO: Aponta para o caminho correto dentro de /backend
+    entrypoint: /backend/scripts/entrypoint.sh
+    command: celery -A core worker -B -l info
+    volumes:
+      # ALINHADO: O destino no container agora é /backend
+      - ./backend:/backend
+      - ./frontend:/frontend
+      - ./dados:/dados
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      backend:
+        condition: service_started
+
+volumes:
+  postgres_data:
+  redis_data:

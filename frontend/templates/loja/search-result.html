@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+
+
+
+<!-- ========================= SECTION PAGETOP ========================= -->
+<section class="section-pagetop bg">
+	<div class="container">
+		<h2 class="title-page">Resultado da busca por: "{{ request.GET.keyword }}"</h2>
+		
+	</div> <!-- container //  -->
+</section>
+	<!-- ========================= SECTION INTRO END// ========================= -->
+
+	<!-- ========================= SECTION CONTENT ========================= -->
+<section class="section-content padding-y min-vh-100">
+	<div class="container">
+
+		<div class="row">
+			<aside class="col-md-3">
+						
+				<div class="card">
+					<article class="filter-group">
+						<header class="card-header">
+							<a href="#" data-toggle="collapse" data-target="#collapse_1" aria-expanded="true" class="" style="text-decoration: none;">
+								<i class="icon-control fa fa-chevron-down"></i>
+								<h6 class="title">Categorias</h6>
+							</a>
+						</header>
+						<div class="filter-content collapse show" id="collapse_1" style="">
+							<div class="card-body">
+								<ul class="list-menu">
+									{% for categoria in listarCategorias %}
+										<li><a class="dropdown-item" href="{{ categoria.get_url }}">{{ categoria.nome }}</a></li>
+									{% endfor %}
+								</ul>
+
+							</div> <!-- card-body.// -->
+						</div>
+					</article> <!-- filter-group  .// -->
+					
+					
+					
+				</div> <!-- card.// -->
+
+			</aside> <!-- col.// -->
+			
+			<main class="col-md-9">
+
+		<header class="border-bottom mb-4 pb-3">
+			<div class="form-inline">
+				{% if quantidade > 1 %} 
+					<span class="mr-md-auto color white"><b>{{ quantidade }}</b> Itens encontrados</span>
+				{% else %}  
+					<span class="mr-md-auto color white"><b>{{ quantidade }}</b> Item encontrado</span>
+				{% endif %}
+			</div>
+		</header><!-- sect-heading -->
+
+
+		<div class="row">
+			{% if quantidade > 0 %}
+				{% for produto in produtos %}
+					<div class="col-md-4">
+						<figure class="card card-product-grid">
+							<div class="img-wrap"> 
+								
+								<img src="{{ produto.imagem.url }}">
+								
+							</div> <!-- img-wrap.// -->
+							<figcaption class="info-wrap">
+								<div class="fix-height">
+									<a href="{{ produto.get_url }}" class="title" style="text-decoration: none;">{{ produto.nome }}</a>
+									<div class="price-wrap mt-2">
+										{% if produto.estoque > 0 %}
+											<span class="price-new">Quantidade: <b>{{ produto.estoque }}</b></span>
+										{% else %}
+											<span class="price-new text-danger">Produto Indisponível</span>
+										{% endif %}
+									</div> <!-- price-wrap.// -->
+								</div>
+								<a href="{{ produto.get_url }}" class="btn btn-block btn-primary">Detalhes</a>
+								
+							</figcaption>
+						</figure>
+					</div> <!-- col.// -->
+
+				{% endfor %}
+					
+			{% else %}
+				<div class="col-md-6 mx-auto">
+					<div class="alert alert-warning role" "d-flex justify-content-center" role="alert">
+						<div class="d-flex flex-column align-items-center">
+							<img src="{% static 'images/items/ROBO_nadaEncontrado.png' %}" style="width: 200px; height: 200px;">
+						</div>
+						<i class="fa fa-exclamation-triangle"></i> Nenhum item encontrado para: <b>"{{ request.GET.keyword }}"</b>
+					</div>
+				</div>
+			{% endif %}
+		</div> <!-- row end.// -->
+	</div>
+	
+</div> <!-- container .//  -->
+</section>
+	
+ 
+
+
+{% if produtos.has_other_pages %}
+    <div class="container d-flex justify-content-center">
+        <nav class="mt-4" aria-label="Page navigation sample">
+            <ul class="pagination">
+                
+                {% if produtos.has_previous %}
+                    <li class="page-item"><a class="page-link" href="?keyword={{request.GET.keyword}}&page={{produtos.previous_page_number}}">≪</a></li>
+                {% else %}
+                   
+                {% endif %}
+
+                {% for i in produtos.paginator.page_range %}
+                    {% if produtos.number == i %}
+                        <li class="page-item active"><a class="page-link" href="#">{{ i }}</a></li>
+                    {% else %}
+                        <li class="page-item"><a class="page-link" href="?keyword={{request.GET.keyword}}&page={{ i }}">{{ i }}</a></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if produtos.has_next %}
+                    <li class="page-item"><a class="page-link" href="?keyword={{request.GET.keyword}}&page={{produtos.next_page_number}}">≫</a></li>
+                {% else %}
+                  
+                {% endif %}
+
+            </ul>
+        </nav>
+    </div> 
+{% endif %}
+
+<!-- ========================= SECTION CONTENT END// ========================= -->
+
+{% endblock %}

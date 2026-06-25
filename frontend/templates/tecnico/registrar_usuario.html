@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% load static %}
+
+{% block content %}
+<section class="container mt-5 min-vh-100">
+
+
+	{% if messages %}
+		{% for message in messages %}
+			
+			{# ================= ALERT DE ERRO / AVISO ================= #}
+			{% if message.tags == 'error' or message.tags == 'warning' %}
+				<div class="container-fluid p-0 mb-3">
+					<div class="row no-gutters justify-content-center align-items-center">
+						<div class="col-10 col-md-6 col-lg-4">
+							<div class="alert alert-warning alert-dismissible fade show m-0 shadow-sm border-danger" role="alert" style="border-radius: 15px; border-width: 2px;">
+								<div class="d-flex align-items-start" style="max-width: 380px;">
+									<img src="{% static 'images/items/ROBO_nadaEncontrado.png' %}" style="width: 80px; height: auto;" alt="RoboStock">
+									<div class="ml-2 align-self-center">
+										<ul class="pl-3 m-0" style="list-style-type: disc;">
+											<li class="small text-dark font-weight-bold">{{ message }}</li>
+										</ul>
+									</div>
+								</div>
+								<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			{% endif %}
+
+			{# ================= ALERT DE SUCESSO ================= #}
+			{% if message.tags == 'success' %}
+				<div class="container mt-3 mb-3">
+					<div class="row justify-content-center">
+						<div class="col-md-8 col-lg-6">
+							<div class="alert alert-success alert-dismissible fade show shadow-sm border-success" role="alert" style="border-radius: 15px;">
+								<div class="d-flex align-items-center">
+									<div class="mr-3">
+										<img src="{% static 'images/logo.png' %}" style="width: 60px; height: auto;" alt="RoboStock">
+									</div>
+									
+									<div class="flex-grow-1">
+										<h5 class="alert-heading mb-1">Excelente!</h5>
+										<p class="mb-0 small font-weight-bold">{{ message }}</p>
+									</div>
+
+									
+								</div>
+								
+								<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			{% endif %}
+
+		{% endfor %}
+	{% endif %}
+
+
+
+
+    
+    <div class="d-flex justify-content-center">
+
+        <div class="card bg-warning p-4">
+            <h2 class="text-light">Registrar Funcionário</h2>
+            <form method="POST" class="p-4 border rounded shadow-sm">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <input type="text" name="first_name" class="form-control" placeholder="Nome" required>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <input type="text" name="last_name" class="form-control" placeholder="Sobrenome" required>
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <input type="email" name="email" class="form-control" placeholder="Email" required>
+                </div>
+                <div class="mb-3">
+                    <input type="text" name="matricula" class="form-control" placeholder="Matrícula" required>
+                </div>
+                <div class="mb-3">
+                    <input type="password" name="senha" class="form-control" placeholder="Senha" required>
+                </div>
+                
+                <div class="mb-3">
+                    <label>Cargo:</label>
+                    <select name="cargo" id="cargoSelect" class="form-control" onchange="togglePin()" required>
+                        <option value="professor">Professor</option>
+                        <option value="atendente">Atendente</option>
+                        <option value="tecnico">Técnico</option>
+                    </select>
+                </div>
+        
+                <div class="mb-3" id="pinDiv" style="display:none;">
+                    <input type="text" name="pin" class="form-control" placeholder="Código PIN (Necessário para Atendente/Técnico)">
+                </div>
+                
+                <button type="submit" class="btn btn-success">Cadastrar Funcionário</button>
+            </form>
+    
+        </div>
+    </div>
+</section>
+
+<script>
+function togglePin() {
+    var cargo = document.getElementById('cargoSelect').value;
+    var pinDiv = document.getElementById('pinDiv');
+    // Mostra o PIN apenas para atendente ou tecnico
+    pinDiv.style.display = (cargo === 'atendente' || cargo === 'tecnico') ? 'block' : 'none';
+}
+</script>
+{% endblock %}

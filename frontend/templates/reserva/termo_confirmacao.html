@@ -1,0 +1,49 @@
+{% load static %}
+
+{% load perfil_filters %}
+
+<div class="card border border-warning border-opacity-25 shadow-sm mb-4" id="secao-termo-responsabilidade">
+    <div class="card-header bg-primary text-white p-3">
+        <h5 class="card-title mb-0 fw-bold fs-5">
+            <i class="bi bi-shield-check me-2"></i>Termo de Responsabilidade e Uso de Materiais
+        </h5>
+    </div>
+    
+    <div class="card-body p-4" style="text-align: justify; line-height: 1.6;">
+        
+        <div class="alert alert-secondary p-3 text-dark mb-4 text-sm rounded border">
+            <i class="bi bi-person-bounding-box me-2 text-primary"></i>
+            Eu, <strong class="text-dark">{{ pedido.nome_completo_aluno }}</strong>, 
+            inscrito sob o CPF <strong class="text-dark">{{ pedido.cpf_aluno|formatar_cpf }}</strong>
+            e matrícula acadêmica <strong class="text-dark">{{ pedido.matricula_aluno }}</strong>, 
+            declaro formalmente estar ciente e concordar com as normas de retirada para o orçamento 
+            <span class=" fw-bold">{{ pedido.codigo_orcamento }}</span>.
+        </div>
+        
+        <div class="mb-3">
+            <h6 class="fw-bold text-dark"><i class="bi bi-1-circle text-primary me-2"></i>Cláusula 1: Zelo e Integridade Técnica</h6>
+            <p class="text-muted text-sm ps-4">
+                Comprometo-me a inspecionar os componentes de robótica retirados e utilizá-los seguindo as diretrizes de segurança de bancada, assumindo total responsabilidade e a reposição do material em caso de queima por negligência, curto-circuito deliberado ou avaria física em campo.
+            </p>
+        </div>
+
+        <div class="mb-3">
+            <h6 class="fw-bold text-dark"><i class="bi bi-2-circle text-primary me-2"></i>Cláusula 2: Devolução e Impacto na Reputação (Score)</h6>
+            <p class="text-muted text-sm ps-4">
+                Estou ciente de que o atraso na devolução além do período estipulado acarretará na redução automática e decrescente do meu <strong class="text-danger">Score de Aluno</strong> no sistema RoboStock, o que poderá bloquear temporariamente o meu direito de realizar novos agendamentos e reservas na plataforma.
+            </p>
+        </div>
+
+        <div class="mb-4">
+            <h6 class="fw-bold text-dark"><i class="bi bi-3-circle text-primary me-2"></i>Cláusula 3: Ativação da Reserva e Janela de Balcão</h6>
+            <p class="text-muted text-sm ps-4">
+                Ao clicar no botão de confirmação abaixo, o status deste pedido passará para <span class="badge bg-success">PENDENTE</span>. Compreendo que a partir deste exato segundo, o estoque será retido e eu terei um <strong>período de limite de 30 minutos</strong> para comparecer ao balcão físico do laboratório para efetuar a retirada. Se o prazo expirar, a reserva será cancelada automaticamente e os itens retornarão ao acervo público.
+            </p>
+        </div>
+
+        
+    </div>
+</div>
+
+
+

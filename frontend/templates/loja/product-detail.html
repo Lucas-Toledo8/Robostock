@@ -1,0 +1,128 @@
+{% extends 'base.html'%}
+{% load static %}
+{% block content %}
+
+
+
+<section class="section-content padding-y min-vh-100">
+	<div class="container">
+
+		<!-- ============================ COMPONENT 1 ================================= -->
+		<div class="card">
+			<div class="row no-gutters">
+					<aside class="col-md-6 p-2">
+						<article class="gallery-wrap p-1"> 
+							<div class="img-big-wrap">
+								<a href="#">
+									<img class="img-fluid" src="{{ produto.imagem.url }}">
+								</a>
+							</div> <!-- img-big-wrap.// -->
+							
+						</article> <!-- gallery-wrap .end// -->
+					</aside>
+				<main class="col-md-6 border-left">
+					<article class="content-body">
+
+						<h2 class="title">{{ produto.nome }}</h2>
+
+						<p class="text-justify">{{ produto.descricao }}</p>
+						<!--
+							
+						-->
+						<hr>
+						<div class="d-flex justify-content-between">
+							<p><strong> Categoria: </strong> {{ produto.categoria }}<p>
+							<p><strong> Quantidade: </strong> {{ produto.estoque }}<p>
+						</div>
+						<hr>
+						{% if produto.estoque <= 0 %}
+								
+							<div class="alert alert-danger" role="alert">
+								Produto Indisponível
+							</div>
+						{% else %}
+
+							{% if request.user.is_authenticated %}
+								{% if request.user.is_atendente %}
+								{% elif request.user.is_tecnico %}
+								{% else %}
+									{% if esta_carrinho %}
+
+										{% if item.quantidade < produto.estoque %}
+
+											<form action="{% url 'adicionarCarrinho' produto.id %}">
+												{% csrf_token %} 
+												<button class="btn btn-success" type="submit">
+													<i class="fa fa-plus"></i> Adicionar 
+												</button> 
+											</form>
+										{% else %}
+											<button class="btn btn-danger disabled mt-2" type="button" style="cursor: not-allowed;">
+												<i class="fa fa-exclamation-triangle"></i> Limite atingido
+											</button>
+										{% endif %}
+										<a href="{% url 'carrinho' %}" class="btn btn-outline-primary mt-2">
+											<span class="text">Ver o carrinho</span> 
+											<i class="fas fa-eye"></i> 
+										</a>
+												
+			
+									{% else %}
+										
+										<form action="{% url 'adicionarCarrinho' produto.id %}">
+											{% csrf_token %} 
+											<button class="btn btn-primary" type="submit">
+												<span class="text">Reservar</span> 
+												<i class="fas fa-shopping-cart"></i> 
+											</button> 
+										</form>
+									
+									{% endif %}
+								{% endif %}
+							{% else %}
+								{% if esta_carrinho %}
+
+									{% if item.quantidade < produto.estoque %}
+
+										<form action="{% url 'adicionarCarrinho' produto.id %}">
+											{% csrf_token %} 
+											<button class="btn btn-success" type="submit">
+												<i class="fa fa-plus"></i> Adicionar 
+											</button> 
+										</form>
+									{% else %}
+										<button class="btn btn-danger disabled mt-2" type="button" style="cursor: not-allowed;">
+											<i class="fa fa-exclamation-triangle"></i> Limite atingido
+										</button>
+									{% endif %}
+									<a href="{% url 'carrinho' %}" class="btn btn-outline-primary mt-2">
+										<span class="text">Ver o carrinho</span> 
+										<i class="fas fa-eye"></i> 
+									</a>
+											
+		
+								{% else %}
+									
+									<form action="{% url 'adicionarCarrinho' produto.id %}">
+										{% csrf_token %} 
+										<button class="btn btn-primary" type="submit">
+											<span class="text">Reservar</span> 
+											<i class="fas fa-shopping-cart"></i> 
+										</button> 
+									</form>
+								{% endif %}	
+							{% endif %}
+						{% endif %}
+						
+
+					</article> <!-- product-info-aside .// -->
+
+				</main> <!-- col.// -->
+				
+			</div> <!-- row.// -->
+		</div> <!-- card.// -->
+	</div> <!-- container .// -->
+</section>
+<!-- ============================ COMPONENT 1 END .// ================================= -->
+
+{% endblock %}

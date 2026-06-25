@@ -1,0 +1,264 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% include 'includes/modal.html' %}
+
+{% block content %}
+
+	{% if car_cont == 0 %}
+		<div class="d-flex justify-content-center" style="min-height: 80vh; align-items: center;">
+			<div class="alert alert-warning d-flex flex-column align-items-center" role="alert" style="margin-top: 20px; width: 100%; max-width: 500px;">
+				
+				<img src="{% static 'images/items/ROBO_nada_carrinho.png' %}" 
+					style="width: 150px; height: 150px;" 
+					class="mb-3"> <h4 class="alert-heading text-center">Seu carrinho está vazio!</h4>
+				
+				<p class="text-center">Parece que você ainda não adicionou nenhum componente ao seu projeto.</p>
+				
+				<hr>
+				<a href="{% url 'home' %}" class="btn btn-primary">Voltar às Compras</a>
+
+			</div>
+		</div>
+
+	{% else %}
+
+	
+		<!-- ========================= SECTION CONTENT ========================= -->
+		<section class="section-content padding-y min-vh-100">
+			<div class="container">
+				<h3 class="d-flex justify-content-center mt-2 mb-4 color white">Seu carrinho de Reservas</h3>
+
+				{% if messages %}
+                    {% for message in messages %}
+						{% if message.tags == 'error' %}
+							<div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+								{{ message }}
+								<button type="button" class="close" data-dismiss="alert" aria-label="Close">
+									<span aria-hidden="true">&times;</span>
+								</button>
+							</div>
+						{% endif %}
+                    {% endfor %}
+                {% endif %}
+				
+				<!-- ============================ COMPONENT 1 ================================= -->
+	
+				<div class="row">
+					<aside class="col-lg-9 mt-2">
+						<div class="card overflow-auto">
+							<table class="table table-borderless table-shopping-cart">
+								<thead class="text-muted">
+									<tr class="small text-uppercase">
+										<th scope="col">Produto</th>
+										<th scope="col" width="120">Quantidade</th>
+										<th scope="col" width="120">Preço</th>
+										<th scope="col" class="text-right" width="200"> </th>
+									</tr>
+								</thead>
+								<tbody>
+									{% for item in carItens %}
+
+										<tr>
+											<td>
+												<figure class="itemside align-items-center">
+													<div class="aside"><img src="{{ item.produto.imagem.url }}" class="img-sm"></div>
+													<figcaption class="info">
+														<a href="{{ item.produto.get_url }}" class="title" style="text-decoration: none;">{{ item.produto.nome }}</a>
+														<p class="text-muted small">R$ {{ item.produto.preco|floatformat:2 }} <br></p>
+														<p class="text-muted small">Quantidade Disponível: {{ item.produto.estoque }} <br></p>
+													</figcaption>
+												</figure>
+											</td>
+		
+											<td> 
+												<!-- col.adicionar e diminuir quantidade // -->
+												 
+
+												<div class="input-group input-spinner">	
+													<div class="input-group-prepend">
+														<form action="{% url 'diminuirQuantidadeCarrinho' produto_id=item.produto.id %}" method="POST">
+															{% csrf_token %}
+															<button class="btn btn-light" type="submit">
+																<i class="fa fa-minus"></i> 
+															</button>
+														</form>
+													
+														<!--quantidades dos items
+														
+														<input type="text" class="form-control p-3"  value="{{ item.quantidade }}">
+														-->
+														<strong class="form-control p-2">{{ item.quantidade }}</strong>
+														
+														{% if item.quantidade < item.produto.estoque %}
+															
+															<form action="{% url 'aumentarQuantidadeCarrinho' produto_id=item.produto.id %}" method="POST">
+																{% csrf_token %}
+																<button class="btn btn-light" type="submit">
+																	<i class="fa fa-plus"></i> 
+																</button>
+															</form>
+															
+														{% else %}
+															
+															<div class="icon" style="opacity: 60%;">
+																<button class="btn btn-light disabled" type="button" style="cursor: not-allowed;">
+																	<i class="fa fa-plus"></i> 
+																</button>
+																<span class="badge badge-pill badge-danger notify mb-5" style="position: absolute; top: -20px; right: -10px;">
+																	<i class="fa fa-exclamation-triangle"></i> Limite Atingido
+																	
+																</span>
+															</div>
+															
+															
+														{% endif %}
+															
+													</div>
+													
+													
+
+												</div> <!-- input-group.// -->
+
+												
+											</td>
+											<td> 
+												<div class="price-wrap"> 
+													<var class="price">R$ {{ item.sub_total|floatformat:2 }}</var> 
+												
+												</div> <!-- price-wrap .// -->
+											</td>
+											<td class="text-right"> 
+												<form action="{% url 'removerCarrinho' produto_id=item.produto.id %}" method="POST">
+													{% csrf_token %}
+													<button class="btn btn-danger" type="submit"> Remove</button>
+												</form>
+											</td>
+										</tr>
+									
+									{% endfor %}
+	
+								</tbody>
+							</table>
+						</div> <!-- card.// -->
+	
+					</aside> <!-- col.// -->
+
+					{% if request.user.is_authenticated %}
+						{% if request.user.is_atendente %}
+						{% elif request.user.is_tecnico %}
+						{% else %}
+							<aside class="col-lg-3 mt-2">
+								
+								<div class="card">
+									<div class="card-body">
+										
+										<dl class="dlist-align">
+											<dt>Quant. Total:</dt>
+											<dd class="text-right">{{ car_cont }}</dd>
+										</dl>
+										<dl class="dlist-align">
+											<dt>Preço Total:</dt>
+											<dd class="text-right text-dark b"><strong>R$ {{ total |floatformat:2 }}</strong></dd>
+										</dl>
+										<hr>
+										
+										
+										
+										
+										{% if request.user.is_authenticated %}
+										
+											{% if bloquear_carrinho %}
+												<a class="" data-bs-toggle="modal" data-bs-target="#reservaLimiteModal">
+													<button type="button" class="btn btn-primary btn-block w-100">
+														Confirma Reserva
+													</button>
+												</a>
+											{% else %}
+												<a class="" data-bs-toggle="modal" data-bs-target="#reservaConfModal">
+													<button type="button" class="btn btn-primary btn-block w-100">
+														Confirma Reserva
+													</button>
+												</a>
+											{% endif %}
+											
+											{% else %}
+											<a class="" data-bs-toggle="modal" data-bs-target="#avisoLoginModal">
+												<button type="button" class="btn btn-primary btn-block w-100">
+													Confirma Reserva
+												</button>
+											</a>
+										{% endif %}	
+										
+										<a href="{% url 'home' %}" class="btn btn-light btn-block">Continue Shopping</a>
+		
+									</div> <!-- card-body.// -->
+								</div> <!-- card.// -->
+								
+							</aside> <!-- col.// -->
+
+						{% endif %}
+					{% else %}
+						<aside class="col-lg-3 mt-2">
+							
+							<div class="card">
+								<div class="card-body">
+									
+									<dl class="dlist-align">
+										<dt>Quant. Total:</dt>
+										<dd class="text-right">{{ car_cont }}</dd>
+									</dl>
+									<dl class="dlist-align">
+										<dt>Preço Total:</dt>
+										<dd class="text-right text-dark b"><strong>R$ {{ total |floatformat:2 }}</strong></dd>
+									</dl>
+									<hr>
+									
+									
+									
+									
+									{% if request.user.is_authenticated %}
+										
+										{% if bloquear_carrinho %}
+											<a class="" data-bs-toggle="modal" data-bs-target="#reservaLimiteModal">
+												<button type="button" class="btn btn-primary btn-block w-100">
+													Confirma Reserva
+												</button>
+											</a>
+										{% else %}
+											<a class="" data-bs-toggle="modal" data-bs-target="#reservaConfModal">
+												<button type="button" class="btn btn-primary btn-block w-100">
+													Confirma Reserva
+												</button>
+											</a>
+										{% endif %}
+										
+									{% else %}
+										<a class="" data-bs-toggle="modal" data-bs-target="#avisoLoginModal">
+											<button type="button" class="btn btn-primary btn-block w-100">
+												Confirma Reserva
+											</button>
+										</a>
+									{% endif %}	
+									
+									<a href="{% url 'home' %}" class="btn btn-light btn-block">Continue RoboStock</a>
+
+								</div> <!-- card-body.// -->
+							</div> <!-- card.// -->
+							
+						</aside> <!-- col.// -->
+					{% endif %}
+					
+
+
+				</div> <!-- container.// -->
+
+
+
+			</div> <!-- container.// -->
+		</section>
+			
+	{% endif %}
+
+{% endblock %}
